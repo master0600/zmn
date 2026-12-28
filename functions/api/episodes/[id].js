@@ -23,7 +23,8 @@ export async function onRequestGet({ request, params, env }) {
       id: ep.id, episode_number: ep.episode_number, title: ep.title, description: ep.description,
       duration: ep.duration, season_id: ep.season_id, season_number: ep.season_number,
       season_title: ep.season_title, content_id: ep.content_id,
-      video_url: user ? ep.video_url : null, download_url: user ? ep.download_url : null, video_kind: ep.video_kind
+      video_url: user ? ep.video_url : null, download_url: user ? ep.download_url : null,
+      video_width: ep.video_width || 640, video_height: ep.video_height || 360, video_kind: ep.video_kind
     },
     content: safeContent,
     siblings: safeSiblings,

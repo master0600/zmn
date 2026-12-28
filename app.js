@@ -484,6 +484,8 @@ async function loadEpisode(epid){
   $('#episodeDescription').textContent='';
   $('#episodeChips').innerHTML='';
   $('#episodePlayerMount').innerHTML='';
+  const playerWrap=$('#episodePlayerMount').parentElement;
+  playerWrap.style.aspectRatio='16 / 9';playerWrap.classList.remove('portrait-embed');
   $('#episodeDownloadBtn').hidden=true;
   $('#episodeDownloadBtn').removeAttribute('href');
   $('#episodeLock').hidden=true;
@@ -491,7 +493,9 @@ async function loadEpisode(epid){
     const d=await api('/api/episodes/'+encodeURIComponent(epid));
     if(currentRoute.view!=='episode'||currentRoute.episodeId!==epid)return;
     state.episodeData=d;state.active=d.content;state.currentEpisodeId=epid;
-    const ep=d.episode,content=d.content;
+    const ep=d.episode,content=d.content,videoWidth=Number(ep.video_width)||640,videoHeight=Number(ep.video_height)||360;
+    playerWrap.style.aspectRatio=`${videoWidth} / ${videoHeight}`;
+    playerWrap.classList.toggle('portrait-embed',videoWidth<videoHeight);
     document.title=`${ep.title} — ${content.title} | زَمَن ZMN`;
     $('#episodeBackdrop').style.backgroundImage=content.backdrop||content.poster?`url("${esc(content.backdrop||content.poster)}")`:'none';
     $('#episodeCrumb').innerHTML=`<button type="button" data-open-title="${esc(content.id)}">${esc(content.title)}</button> <span>／</span> ${esc(ep.season_title||`${t('season')} ${ep.season_number}`)} <span>／</span> ${esc(t('episodes'))} ${ep.episode_number}`;

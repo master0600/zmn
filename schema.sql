@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS seasons (
 CREATE TABLE IF NOT EXISTS episodes (
  id TEXT PRIMARY KEY, season_id TEXT NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
  episode_number INTEGER NOT NULL, title TEXT NOT NULL, description TEXT DEFAULT '',
- duration TEXT DEFAULT '', video_url TEXT DEFAULT '', download_url TEXT DEFAULT '', video_kind TEXT DEFAULT 'licensed',
+ duration TEXT DEFAULT '', video_url TEXT DEFAULT '', download_url TEXT DEFAULT '', video_width INTEGER NOT NULL DEFAULT 640, video_height INTEGER NOT NULL DEFAULT 360, video_kind TEXT DEFAULT 'licensed',
  UNIQUE(season_id,episode_number)
 );
 CREATE TABLE IF NOT EXISTS watchlist (
