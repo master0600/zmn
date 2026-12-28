@@ -1,31 +1,400 @@
+/* ZMN — Stories that stay */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={items:[],user:null,active:null,lang:'ar',localList:JSON.parse(localStorage.getItem('zmn_list')||'[]'),visitor:localStorage.getItem('zmn_visitor')||crypto.randomUUID().replaceAll('-',''),history:[]};
+const state={items:[],user:null,active:null,lang:localStorage.getItem('zmn_lang')||'ar',visitor:localStorage.getItem('zmn_visitor')||crypto.randomUUID().replaceAll('-',''),history:[],watchlist:[],ratings:{},heroIndex:0,heroItems:[],browseOffset:0,browseTotal:0,pendingAction:null,seasons:[],currentSeason:null,currentEpisode:null,commentCache:{},ratingCache:{},detailData:null};
 localStorage.setItem('zmn_visitor',state.visitor);
-const dict={ar:{navHome:'الرئيسية',navMovies:'أفلام',navSeries:'مسلسلات',navAnime:'أنمي',navList:'قائمتي',heroEyebrow:'حكايات مختارة من زَمَن',discover:'اكتشف الآن',details:'التفاصيل',welcome:'مرحباً بك في عالم',intro:'من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.',continue:'تابع المشاهدة',trending:'الأكثر رواجاً',trendingSub:'الأعمال التي يتحدث عنها الجميع',series:'مسلسلات تستحق وقتك',seriesSub:'رحلات لا تنتهي بحلقة واحدة',animeTitle:'عالم آخر،<br><em>حكايات بلا حدود.</em>',animeSub:'اكتشف عوالم الأنمي المختارة في مكان واحد.',exploreAnime:'استكشف الأنمي ↗',anime:'أنمي مختار',animeSub2:'عوالم وشخصيات لا تُنسى',new:'وصل حديثاً',newSub:'أحدث الإضافات إلى مكتبة زَمَن',genresTitle:'اختر الحكاية التي تناسب مزاجك',mylist:'قائمتي',mylistSub:'احتفظ بما تريد مشاهدته لاحقاً',viewAll:'عرض الكل ↗',footer:'كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.',rateThis:'قيّم هذا العمل',comments:'التعليقات',sendComment:'إرسال التعليق'},en:{navHome:'Home',navMovies:'Movies',navSeries:'Series',navAnime:'Anime',navList:'My List',heroEyebrow:'Stories curated by ZMN',discover:'Explore now',details:'Details',welcome:'WELCOME TO THE WORLD OF',intro:'From timeless stories to new discoveries, your time deserves the best.',continue:'Continue watching',trending:'Trending now',trendingSub:'The titles everyone is talking about',series:'Series worth your time',seriesSub:'Journeys that go beyond one episode',animeTitle:'Another world,<br><em>endless stories.</em>',animeSub:'Discover selected anime worlds in one place.',exploreAnime:'Explore anime ↗',anime:'Selected anime',animeSub2:'Unforgettable worlds and characters',new:'Just arrived',newSub:'The latest additions to ZMN',genresTitle:'Find a story for your mood',mylist:'My list',mylistSub:'Save what you want to watch later',viewAll:'View all ↗',footer:'Every story deserves time. Thanks for choosing ZMN.',rateThis:'Rate this title',comments:'Comments',sendComment:'Post comment'}};
-function tr(k){return dict[state.lang][k]||dict.ar[k]||k}function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2800)}
-async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d}
-function titleOf(x){return state.lang==='en'&&x.title_en?x.title_en:x.title}
-function listIds(){return state.user?state.syncedList||[]:state.localList}
-function empty(msg){return `<div class="empty-state">${esc(msg)}</div>`}
-function card(x,i=0){const title=titleOf(x),poster=x.poster||x.backdrop||'';return `<article class="poster-card" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i,8)*45}ms"><div class="poster-image-wrap">${poster?`<img class="poster-image" src="${esc(poster)}" alt="${esc(title)}" loading="lazy">`:`<div class="poster-image poster-placeholder"></div>`}<span class="poster-rating">★ ${Number(x.average_rating||0)?Number(x.average_rating).toFixed(1):'—'}</span><div class="poster-hover"><button class="poster-play" aria-label="تفاصيل">▶</button></div><span class="poster-type">${esc((x.type||'').toUpperCase())}</span></div><h3 class="poster-title">${esc(title)}</h3><div class="poster-sub"><span>${esc(x.year||'')}</span><span>${esc((x.genre||'').split(',')[0]||'ZMN')}</span></div></article>`}
-function drawRow(id,items,msg='لا يوجد محتوى هنا بعد.'){const el=$(id);if(!el)return;el.innerHTML=items.length?items.map(card).join(''):empty(msg)}
-function render(){const q=$('#searchInput').value.trim().toLowerCase();let items=state.items.filter(x=>!q||[x.title,x.title_en,x.genre].some(v=>String(v||'').toLowerCase().includes(q)));const movies=items.filter(x=>x.type==='movie'||x.type==='trailer'),series=items.filter(x=>x.type==='series'),anime=items.filter(x=>x.type==='anime');drawRow('#trendingCards',[...items].sort((a,b)=>(b.views_count||0)-(a.views_count||0)).slice(0,12));drawRow('#seriesCards',series);drawRow('#animeCards',anime);drawRow('#newCards',[...items].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,12));const ids=listIds();drawRow('#myListCards',items.filter(x=>ids.includes(x.id)),'سجّل الدخول واحفظ أعمالك في قائمتك.');$('#continueShelf').hidden=!state.history.length;drawRow('#continueCards',state.history.slice(0,8));if(!q){const featured=items.find(x=>x.featured)||items[0];if(featured)setHero(featured);else resetHero()}else{$('#movies').scrollIntoView({behavior:'smooth',block:'start'})}}
-function resetHero(){if(state.lang==='ar'){$('#heroTitle').innerHTML='كل حكاية<br><em>تترك أثراً.</em>';$('#heroDesc').textContent='اكتشف عوالم جديدة، وشاهد القصص التي تستحق أن تعيشها.'}else{$('#heroTitle').innerHTML='Every story<br><em>leaves a mark.</em>';$('#heroDesc').textContent='Discover new worlds and stories worth experiencing.'}$('#heroBackdrop').style.backgroundImage='radial-gradient(ellipse at 70% 40%,#52222d 0,transparent 55%),linear-gradient(120deg,#17121a,#08090d)';$('#heroPlay').disabled=true;$('#heroInfo').disabled=true;$('#heroMeta').innerHTML='<span>ZMN</span><span>Stories that stay</span>'}
-function setHero(x){state.hero=x;$('#heroTitle').textContent=titleOf(x);$('#heroDesc').textContent=state.lang==='en'&&x.description_en?x.description_en:(x.description||'اكتشف هذه الحكاية على زَمَن.');$('#heroBackdrop').style.backgroundImage=x.backdrop?`url("${x.backdrop.replaceAll('"','%22')}")`:(x.poster?`linear-gradient(90deg,#08090d,transparent),url("${x.poster.replaceAll('"','%22')}")`:'radial-gradient(ellipse at 70% 40%,#52222d 0,transparent 55%)');$('#heroMeta').innerHTML=`<span>${esc(x.year||'')}</span><span>${esc(x.genre||'')}</span><span>★ ${Number(x.average_rating||0)?Number(x.average_rating).toFixed(1):'—'}</span>`;$('#heroPlay').disabled=false;$('#heroInfo').disabled=false}
-async function load(){try{const d=await api('/api/catalog');state.items=d.items||[]}catch(e){toast('تعذر تحميل المكتبة: '+e.message)}await loadMe();render()}
-async function loadMe(){try{const d=await api('/api/auth/me');state.user=d.user;if(state.user){const [w,h]=await Promise.all([api('/api/user/watchlist'),api('/api/user/history')]);state.syncedList=(w.items||[]).map(x=>x.id);state.history=h.items||[]}else{state.syncedList=[];state.history=[]}}catch{state.user=null;state.syncedList=[];state.history=[]}updateProfile()}
-function updateProfile(){if(state.user){$('#profileLabel').textContent=state.user.username;$('#avatarMini').textContent=(state.user.username||'Z')[0].toUpperCase()}else{$('#profileLabel').textContent=state.lang==='en'?'Sign in':'دخول';$('#avatarMini').textContent='ز'}}
-function openModal(id){$(id).classList.add('open');$(id).setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}function closeModal(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');if(!$$('.modal.open').length)document.body.style.overflow=''}
-async function openDetails(id){try{let d=await api('/api/content/'+encodeURIComponent(id));state.active=d.item;state.seasons=d.seasons||[];const x=d.item;$('#detailTitle').textContent=titleOf(x);$('#detailCover').style.backgroundImage=x.backdrop?`url("${x.backdrop.replaceAll('"','%22')}")`:x.poster?`url("${x.poster.replaceAll('"','%22')}")`:'linear-gradient(120deg,#29202a,#11141c)';$('#detailMeta').innerHTML=`<span>${esc(x.year)}</span><span>${esc(x.type)}</span><span>${esc(x.genre)}</span><span>${esc(x.duration)}</span><span>👁 ${Number(x.views_count||0).toLocaleString()}</span><span>★ ${Number(x.average_rating||0)?Number(x.average_rating).toFixed(1):'—'} (${x.ratings_count||0})</span>`;$('#detailDescription').textContent=state.lang==='en'&&x.description_en?x.description_en:(x.description||'لا يوجد وصف متاح حالياً.');$('#detailSave').textContent=listIds().includes(x.id)?'✓ في قائمتي':'＋ قائمتي';const rate=await api('/api/ratings?content_id='+encodeURIComponent(id));$('#ratingAverage').textContent=`★ ${rate.average||'—'} (${rate.count||0})`;$('#ratingButtons').innerHTML=Array.from({length:10},(_,i)=>`<button data-score="${i+1}">${i+1}</button>`).join('');await loadComments(id);openModal('#detailsModal')}catch(e){toast(e.message)}}
-async function loadComments(id){try{const d=await api('/api/comments?content_id='+encodeURIComponent(id));$('#commentList').innerHTML=(d.items||[]).length?d.items.map(c=>`<div class="comment-item"><strong>${esc(c.username)}</strong><time>${new Date(c.created_at.replace(' ','T')+'Z').toLocaleDateString()}</time><p>${esc(c.body)}</p></div>`).join(''):empty('لا توجد تعليقات بعد. كن أول من يشارك رأيه.')}catch{$('#commentList').innerHTML=empty('تعذر تحميل التعليقات')}}
-async function saveList(){if(!state.active)return;const x=state.active;try{if(state.user){if(listIds().includes(x.id)){await api('/api/user/watchlist',{method:'DELETE',body:JSON.stringify({content_id:x.id})});state.syncedList=state.syncedList.filter(v=>v!==x.id)}else{await api('/api/user/watchlist',{method:'POST',body:JSON.stringify({content_id:x.id})});state.syncedList.push(x.id)}}else{if(state.localList.includes(x.id))state.localList=state.localList.filter(v=>v!==x.id);else state.localList.push(x.id);localStorage.setItem('zmn_list',JSON.stringify(state.localList))}$('#detailSave').textContent=listIds().includes(x.id)?'✓ في قائمتي':'＋ قائمتي';render()}catch(e){toast(e.message)}}
-function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1);if(u.hostname.includes('youtube.com'))return u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop()}catch{}return null}
-async function playItem(x){if(!x?.video_url){toast('لا يوجد رابط مشاهدة مضاف لهذا العمل بعد.');return}const mount=$('#playerMount'),yt=x.video_kind==='trailer'?youtubeId(x.video_url):null;if(yt)mount.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&rel=0" title="Official trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;else mount.innerHTML=`<video id="activeVideo" controls autoplay playsinline src="${esc(x.video_url)}"></video>`;$('#playerNote').textContent=x.video_kind==='licensed'?'مشاهدة محتوى مرخص على زَمَن.':'مقطع دعائي أو رابط خارجي رسمي.';openModal('#playerModal');api('/api/views',{method:'POST',body:JSON.stringify({content_id:x.id,visitor_id:state.visitor})}).catch(()=>{});if(state.user&&x.video_kind==='licensed'){const v=$('#activeVideo');if(v){let last=0;v.addEventListener('timeupdate',()=>{if(v.currentTime-last>20){last=v.currentTime;api('/api/user/history',{method:'POST',body:JSON.stringify({content_id:x.id,progress_seconds:Math.floor(v.currentTime),duration_seconds:Math.floor(v.duration||0)})}).catch(()=>{})}})}}}
-function showAuth(tab='login'){ $$('.auth-tabs button').forEach(b=>b.classList.toggle('selected',b.dataset.authTab===tab));$('#loginForm').hidden=tab!=='login';$('#registerForm').hidden=tab!=='register';openModal('#authModal') }
-async function authSubmit(form,kind){const data=Object.fromEntries(new FormData(form).entries());try{await api('/api/auth/'+kind,{method:'POST',body:JSON.stringify(data)});form.reset();closeModal($('#authModal'));await loadMe();render();toast(kind==='login'?'تم تسجيل الدخول بنجاح':'تم إنشاء الحساب بنجاح')}catch(e){toast(e.message)}}
-function showProfile(){if(!state.user){showAuth();return}$('#profileName').textContent=state.user.username;$('#profileEmail').textContent=state.user.email;$('#profileAvatar').textContent=(state.user.username||'Z')[0].toUpperCase();$('#profileStats').innerHTML=`<div><b>${state.syncedList.length}</b><span>في قائمتي</span></div><div><b>${state.history.length}</b><span>شوهدت مؤخراً</span></div>`;$('#historyList').innerHTML='';openModal('#profileModal')}
-function langToggle(){state.lang=state.lang==='ar'?'en':'ar';document.documentElement.lang=state.lang;document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';$('#langBtn').textContent=state.lang==='ar'?'EN':'AR';$$('[data-t]').forEach(el=>{const key=el.dataset.t;if(dict[state.lang][key])el.innerHTML=dict[state.lang][key]});updateProfile();if(state.active)openDetails(state.active.id);render()}
-$('#heroPlay').onclick=()=>state.hero&&playItem(state.hero);$('#heroInfo').onclick=()=>state.hero&&openDetails(state.hero.id);$('#profileBtn').onclick=showProfile;$('#langBtn').onclick=langToggle;$('#mobileMenu').onclick=()=>$('.main-nav').classList.toggle('open');$('#searchInput').addEventListener('input',()=>{const q=$('#searchInput').value.trim().toLowerCase();if(!q){render();return}const found=state.items.filter(x=>[x.title,x.title_en,x.genre].some(v=>String(v||'').toLowerCase().includes(q)));drawRow('#trendingCards',found)});$('#genres').onclick=e=>{const b=e.target.closest('[data-genre]');if(!b)return;$('#searchInput').value=b.dataset.genre;const found=state.items.filter(x=>(x.genre||'').toLowerCase().includes(b.dataset.genre.toLowerCase()));drawRow('#trendingCards',found);$('#movies').scrollIntoView({behavior:'smooth'})};document.addEventListener('click',e=>{const c=e.target.closest('.poster-card');if(c)openDetails(c.dataset.id);const close=e.target.closest('[data-close]');if(close){const m=close.closest('.modal');if(m?.id==='playerModal')$('#playerMount').innerHTML='';closeModal(m);}const tab=e.target.closest('[data-auth-tab]');if(tab)showAuth(tab.dataset.authTab)});$('#detailPlay').onclick=()=>state.active&&playItem(state.active);$('#detailSave').onclick=saveList;$('#ratingButtons').onclick=async e=>{const b=e.target.closest('[data-score]');if(!b)return;if(!state.user){toast('سجّل الدخول لتقييم الأعمال');showAuth();return}try{await api('/api/ratings',{method:'POST',body:JSON.stringify({content_id:state.active.id,score:Number(b.dataset.score)})});toast('تم حفظ تقييمك');openDetails(state.active.id);load()}catch(err){toast(err.message)}};$('#commentForm').onsubmit=async e=>{e.preventDefault();if(!state.user){toast('سجّل الدخول لإضافة تعليق');showAuth();return}const body=$('#commentText').value.trim();if(!body)return;try{await api('/api/comments',{method:'POST',body:JSON.stringify({content_id:state.active.id,body})});$('#commentText').value='';await loadComments(state.active.id);toast('تم نشر تعليقك')}catch(err){toast(err.message)}};$('#loginForm').onsubmit=e=>{e.preventDefault();authSubmit(e.currentTarget,'login')};$('#registerForm').onsubmit=e=>{e.preventDefault();authSubmit(e.currentTarget,'register')};$('#logoutBtn').onclick=async()=>{await api('/api/auth/logout',{method:'POST'});state.user=null;state.syncedList=[];state.history=[];closeModal($('#profileModal'));updateProfile();render();toast('تم تسجيل الخروج')};$('#profileHistory').onclick=()=>{$('#historyList').innerHTML=state.history.length?state.history.map(x=>`<div class="history-row"><span>${esc(titleOf(x))}</span><span>${Math.floor((x.progress_seconds||0)/60)} دقيقة</span></div>`).join(''):empty('لا يوجد سجل مشاهدة بعد.')};window.addEventListener('scroll',()=>$('#topbar').classList.toggle('scrolled',scrollY>30));document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.modal.open').forEach(m=>{if(m.id==='playerModal')$('#playerMount').innerHTML='';closeModal(m)})};if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus()}});
-load();
 
-document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)e.target.style.visibility='hidden'},true);
+const dict={
+ar:{navHome:'الرئيسية',navMovies:'أفلام',navSeries:'مسلسلات',navAnime:'أنمي',navTrailers:'إعلانات',navList:'قائمتي',heroEyebrow:'حكايات مختارة من زَمَن',discover:'اكتشف الآن',details:'التفاصيل',welcome:'مرحباً بك في عالم',intro:'من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.',continue:'تابع المشاهدة',trending:'الأكثر رواجاً',trendingSub:'الأعمال التي يتحدث عنها الجميع',series:'مسلسلات تستحق وقتك',seriesSub:'رحلات لا تنتهي بحلقة واحدة',animeTitle:'عالم آخر،<br><em>حكايات بلا حدود.</em>',animeSub:'اكتشف عوالم الأنمي المختارة في مكان واحد.',exploreAnime:'استكشف الأنمي ↗',anime:'أنمي مختار',animeSub2:'عوالم وشخصيات لا تُنسى',new:'وصل حديثاً',newSub:'أحدث الإضافات إلى مكتبة زَمَن',genresTitle:'اختر الحكاية التي تناسب مزاجك',mylist:'قائمتي',mylistSub:'احتفظ بما تريد مشاهدته لاحقاً',viewAll:'عرض الكل ↗',watch:'مشاهدة',share:'مشاركة',rateThis:'قيّم هذا العمل',comments:'التعليقات',sendComment:'إرسال التعليق',related:'قد يعجبك أيضاً',nextEpisode:'الحلقة التالية ⏭',loginToWatch:'سجّل الدخول لمشاهدة هذا المحتوى',loginRequired:'يجب تسجيل الدخول أولاً لمشاهدة المحتوى',filterAll:'الكل',filterAllGenres:'كل التصنيفات',filterAllYears:'كل السنوات',sortLatest:'الأحدث',sortPopular:'الأكثر مشاهدة',sortRating:'الأعلى تقييماً',sortTitle:'حسب الاسم',loadMore:'عرض المزيد',login:'دخول',profileHistoryTab:'سجل المشاهدة',logout:'تسجيل الخروج',saved:'أُضيف إلى قائمتي',removed:'أُزيل من قائمتي',empty:'لا يوجد محتوى هنا بعد.',noResults:'لا توجد نتائج مطابقة',episodes:'الحلقات',season:'الموسم',commentLogin:'سجّل الدخول لتكتب تعليقاً',ratingLogin:'سجّل الدخول لتقييم العمل',copyLink:'تم نسخ الرابط',welcomeBack:'أهلاً بعودتك',guestBanner:'سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك',loginAction:'تسجيل الدخول',browseEyebrow:'ZMN COLLECTION',browseAll:'المكتبة الكاملة',browseAllSub:'كل الأعمال في عالم زَمَن',browseMovies:'الأفلام',browseMoviesSub:'حكايات تستحق أمسيتك',browseSeries:'المسلسلات',browseSeriesSub:'رحلات لا تنتهي بحلقة واحدة',browseAnime:'عالم الأنمي',browseAnimeSub:'عوالم وشخصيات لا تُنسى',browseTrailers:'الإعلانات',browseTrailersSub:'لقطات أولى من عالم زَمَن',browseMyList:'قائمتي',browseMyListSub:'الأعمال التي حفظتها للمشاهدة لاحقاً',browseSearch:'نتائج البحث',browseGenre:'تصنيف',footer:'كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.'},
+en:{navHome:'Home',navMovies:'Movies',navSeries:'Series',navAnime:'Anime',navTrailers:'Trailers',navList:'My List',heroEyebrow:'CURATED STORIES FROM ZMN',discover:'Discover',details:'Details',welcome:'Welcome to the world of',intro:'From timeless tales to new discoveries, your time deserves the best.',continue:'Continue Watching',trending:'Trending Now',trendingSub:'Stories everyone is talking about',series:'Series Worth Your Time',seriesSub:'Journeys that go beyond one episode',animeTitle:'Another world,<br><em>endless stories.</em>',animeSub:'Discover the best anime worlds in one place.',exploreAnime:'Explore Anime ↗',anime:'Featured Anime',animeSub2:'Worlds and characters you never forget',new:'Just Arrived',newSub:'The latest additions to ZMN',genresTitle:'Find a story that fits your mood',mylist:'My List',mylistSub:'Save what you want to watch later',viewAll:'View All ↗',watch:'Watch',share:'Share',rateThis:'Rate this title',comments:'Comments',sendComment:'Post Comment',related:'You May Also Like',nextEpisode:'Next Episode ⏭',loginToWatch:'Sign in to watch this title',loginRequired:'Please sign in first to watch content',filterAll:'All',filterAllGenres:'All Genres',filterAllYears:'All Years',sortLatest:'Latest',sortPopular:'Most Watched',sortRating:'Top Rated',sortTitle:'A–Z',loadMore:'Load More',login:'Sign In',profileHistoryTab:'Watch History',logout:'Sign Out',saved:'Added to My List',removed:'Removed from My List',empty:'No content here yet.',noResults:'No matching titles',episodes:'Episodes',season:'Season',commentLogin:'Sign in to post a comment',ratingLogin:'Sign in to rate',copyLink:'Link copied',welcomeBack:'Welcome back',guestBanner:'Sign in to watch movies, series and save your list',loginAction:'Sign In',browseEyebrow:'ZMN COLLECTION',browseAll:'Full Library',browseAllSub:'Every title in the ZMN universe',browseMovies:'Movies',browseMoviesSub:'Stories worth your evening',browseSeries:'Series',browseSeriesSub:'Journeys beyond a single episode',browseAnime:'Anime Universe',browseAnimeSub:'Worlds and characters you never forget',browseTrailers:'Trailers',browseTrailersSub:'First glimpses from ZMN',browseMyList:'My List',browseMyListSub:'Titles saved for later',browseSearch:'Search Results',browseGenre:'Genre',footer:'Every story deserves time. Thank you for choosing ZMN.'}
+};
+
+const t=k=>dict[state.lang]?.[k]||dict.ar[k]||k;
+const I18N_NODES=$$('[data-t]');
+function applyLang(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';
+  localStorage.setItem('zmn_lang',state.lang);
+  $('#langBtn').textContent=state.lang==='ar'?'EN':'ع';
+  I18N_NODES.forEach(el=>el.textContent=t(el.dataset.t));
+  $('#searchInput').placeholder=state.lang==='ar'?'ابحث عن فيلم أو مسلسل...':'Search movies, series, anime...';
+  renderHero();
+}
+function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),3200);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function typeLabel(type){return ({movie:t('navMovies'),series:t('navSeries'),anime:t('navAnime'),trailer:t('navTrailers')})[type]||type;}
+function posterURL(x){return x?.poster||x?.backdrop||'';}
+async function api(path,opts={}){
+  const res=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts,body:opts.body?JSON.stringify(opts.body):undefined});
+  let d={};try{d=await res.json();}catch{}
+  if(!res.ok){const err=new Error(d.error||`HTTP ${res.status}`);err.status=res.status;throw err;}
+  return d;
+}
+function openModal(el){el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeModal(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').innerHTML='';}
+
+/* ---------- Initial load ---------- */
+async function init(){
+  applyLang();
+  bindUI();
+  await Promise.allSettled([loadCatalog(),loadSession()]);
+  renderAll();
+  route();
+  window.addEventListener('popstate',route);
+}
+async function loadCatalog(){
+  const d=await api('/api/catalog?limit=100');
+  state.items=d.items||[];
+  state.heroItems=state.items.filter(x=>x.featured&&x.backdrop).slice(0,5);
+  if(!state.heroItems.length)state.heroItems=state.items.filter(x=>x.backdrop).slice(0,5);
+  if(!state.heroItems.length)state.heroItems=state.items.slice(0,5);
+}
+async function loadSession(){
+  try{const d=await api('/api/auth/me');state.user=d.user||null;}
+  catch{state.user=null;}
+  if(state.user){
+    const [wl,hi]=await Promise.allSettled([api('/api/user/watchlist'),api('/api/user/history')]);
+    state.watchlist=wl.status==='fulfilled'?(wl.value.items||[]):[];
+    state.history=hi.status==='fulfilled'?(hi.value.items||[]):[];
+  }else{state.watchlist=[];state.history=[];}
+  renderProfile();
+  updateGuestBanner();
+  if(currentRoute?.view==='browse')fetchBrowse();
+}
+function updateGuestBanner(){
+  const el=$('#guestBanner');if(!el)return;
+  el.hidden=Boolean(state.user);
+}
+
+/* ---------- Auth gating ---------- */
+function requireLogin(action){
+  if(state.user)return true;
+  state.pendingAction=action||null;
+  $('#authHint').hidden=false;
+  $('#authHint').textContent=state.lang==='ar'?'سجّل الدخول أو أنشئ حساباً لمشاهدة المحتوى وحفظ قائمتك':'Sign in or create an account to watch and save titles';
+  openModal($('#authModal'));
+  return false;
+}
+async function authSubmit(form,kind){
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
+  try{
+    const fd=new FormData(form),body=Object.fromEntries(fd.entries());
+    const d=await api(`/api/auth/${kind}`,{method:'POST',body});
+    state.user=d.user;toast(`${t('welcomeBack')}، ${d.user.username}`);
+    closeModal($('#authModal'));
+    await loadSession();
+    renderAll();
+    if(state.pendingAction){const fn=state.pendingAction;state.pendingAction=null;fn();}
+  }catch(err){toast(err.message);}
+  finally{btn.disabled=false;}
+}
+
+/* ---------- Rendering ---------- */
+function card(item){
+  const img=posterURL(item);
+  const pct=state.history.find(h=>h.id===item.id);
+  const progress=pct&&pct.duration_seconds>0?Math.min(100,Math.round(pct.progress_seconds/pct.duration_seconds*100)):0;
+  const saved=state.watchlist.some(w=>w.id===item.id);
+  return `<article class="poster-card" data-id="${esc(item.id)}" tabindex="0" role="button" aria-label="${esc(item.title)}">
+    <div class="poster-image-wrap">${img?`<img class="poster-image" src="${esc(img)}" alt="${esc(item.title)}" loading="lazy">`:`<div class="poster-fallback"><span>ز</span><b>${esc(String(item.title||'').slice(0,2))}</b></div>`}
+      ${item.rating?`<span class="poster-rating">★ ${esc(item.rating)}</span>`:''}
+      <span class="poster-type">${esc(typeLabel(item.type))}</span>
+      ${saved?'<span class="poster-saved" title="قائمتي">✓</span>':''}
+      ${progress>0?`<div class="poster-progress"><i style="width:${progress}%"></i></div>`:''}
+      <div class="poster-hover"><button class="poster-play" data-play="${esc(item.id)}" aria-label="${t('watch')}">▶</button></div>
+    </div>
+    <h3 class="poster-title">${esc(item.title)}</h3>
+    <div class="poster-sub"><span>${esc(item.year||'')}</span><span>${esc((item.genre||'').split(',')[0])}</span></div>
+  </article>`;
+}
+function shelfHTML(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map(x=>card(x)).join('')||`<p class="empty-state">${t('empty')}</p>`;}
+function renderAll(){
+  renderHero();
+  const list=state.items;
+  shelfHTML('#trendingCards',[...list].sort((a,b)=>b.views_count-a.views_count||b.featured-a.featured).slice(0,12));
+  shelfHTML('#seriesCards',list.filter(x=>x.type==='series').slice(0,12));
+  shelfHTML('#animeCards',list.filter(x=>x.type==='anime').slice(0,12));
+  shelfHTML('#newCards',[...list].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,12));
+  shelfHTML('#myListCards',state.watchlist);
+  shelfHTML('#continueCards',state.history);
+  $('#continueShelf').hidden=!state.history.length;
+  renderGenres();
+  renderProfile();
+}
+function renderGenres(){
+  const el=$('#genres');if(!el)return;
+  const all=[...new Set(state.items.flatMap(x=>String(x.genre||'').split(',').map(s=>s.trim()).filter(Boolean)))].slice(0,10);
+  if(!all.length)return;
+  el.innerHTML=all.map(g=>`<button data-genre="${esc(g)}">${esc(g)} <b>↗</b></button>`).join('');
+}
+function renderHero(){
+  const wrap=$('#heroBackdrop'),title=$('#heroTitle'),desc=$('#heroDesc'),meta=$('#heroMeta'),inds=$('#heroIndicators');
+  const item=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];
+  if(item){
+    const bg=item.backdrop||item.poster;
+    wrap.innerHTML=bg?`<img src="${esc(bg)}" alt="">`:'';
+    title.innerHTML=`<span class="hero-kicker">${esc(typeLabel(item.type))} · ${esc(item.year||'')}</span>${esc(item.title)}`;
+    desc.textContent=item.description||t('intro');
+    meta.innerHTML=`<span>${esc(item.rating||'ZMN')}</span><span>${esc((item.genre||'ZMN').split(',')[0])}</span><span>${esc(item.duration||'')}</span>`;
+  }else{
+    wrap.innerHTML='';
+    title.innerHTML=state.lang==='ar'?'كل حكاية<br><em>تترك أثراً.</em>':'Every story<br><em>leaves a mark.</em>';
+    desc.textContent=t('intro');
+    meta.innerHTML='<span>ZMN</span><span>Stories that stay</span>';
+  }
+  inds.innerHTML=state.heroItems.length>1?state.heroItems.map((_,i)=>`<button class="${i===state.heroIndex?'active':''}" data-hero="${i}" aria-label="${i+1}"></button>`).join(''):'';
+}
+
+/* ---------- Routing / dedicated pages ---------- */
+const ROUTES={
+  '/':{view:'home'},
+  '/browse':{view:'browse',title:'browseAll',sub:'browseAllSub',eyebrow:'ZMN LIBRARY'},
+  '/movies':{view:'browse',type:'movie',title:'browseMovies',sub:'browseMoviesSub',eyebrow:'MOVIES / ZMN'},
+  '/series':{view:'browse',type:'series',title:'browseSeries',sub:'browseSeriesSub',eyebrow:'SERIES / ZMN'},
+  '/anime':{view:'browse',type:'anime',title:'browseAnime',sub:'browseAnimeSub',eyebrow:'ANIME / ZMN'},
+  '/trailers':{view:'browse',type:'trailer',title:'browseTrailers',sub:'browseTrailersSub',eyebrow:'TRAILERS / ZMN'},
+  '/mylist':{view:'browse',mylist:true,title:'browseMyList',sub:'browseMyListSub',eyebrow:'MY LIST / ZMN'},
+  '/search':{view:'browse',search:true,title:'browseSearch',sub:'',eyebrow:'SEARCH / ZMN'}
+};
+let currentRoute=ROUTES['/'];
+function parseRoute(){
+  const path=location.pathname.replace(/\/+$/,'')||'/';
+  if(ROUTES[path])return {...ROUTES[path],path};
+  if(path.startsWith('/genre/'))return {view:'browse',genre:decodeURIComponent(path.slice(7)),title:'browseGenre',sub:'',eyebrow:'GENRE / ZMN',path};
+  if(path.startsWith('/title/'))return {view:'browse',id:decodeURIComponent(path.slice(7)),title:'browseAll',sub:'',eyebrow:'TITLE / ZMN',path};
+  return {...ROUTES['/'],path:'/'};
+}
+function go(url){
+  if(location.pathname+location.search===url){route();return;}
+  history.pushState({},'',url);route();window.scrollTo({top:0,behavior:'smooth'});
+}
+function route(){
+  closeAll();
+  currentRoute=parseRoute();
+  const home=$('#homeView'),browse=$('#browseView');
+  home.hidden=currentRoute.view!=='home';
+  browse.hidden=currentRoute.view!=='browse';
+  $$('#mainNav a').forEach(a=>{
+    const active=(currentRoute.path==='/'&&a.dataset.nav==='home')||a.getAttribute('href')===currentRoute.path;
+    a.classList.toggle('active',active);
+  });
+  const pageTitle=currentRoute.view==='browse'?(currentRoute.genre||t(currentRoute.title||'browseAll')):'زَمَن | ZMN';
+  document.title=pageTitle==='زَمَن | ZMN'?pageTitle:`${pageTitle} | زَمَن ZMN`;
+  if(currentRoute.view==='browse'){
+    $('#browseEyebrow').textContent=currentRoute.eyebrow||'ZMN COLLECTION';
+    $('#browseTitle').textContent=currentRoute.genre?`${currentRoute.genre}`:t(currentRoute.title||'browseAll');
+    $('#browseSubtitle').textContent=t(currentRoute.sub||'browseAllSub');
+    $('#typeChips').hidden=Boolean(currentRoute.mylist||currentRoute.id);
+    $('#genreSelect').hidden=Boolean(currentRoute.genre||currentRoute.mylist||currentRoute.id);
+    $('#yearSelect').hidden=Boolean(currentRoute.mylist||currentRoute.id);
+    $$('#typeChips button').forEach(b=>b.classList.toggle('active',b.dataset.type===(currentRoute.type||'')));
+    if(currentRoute.id){setTimeout(()=>openDetails(currentRoute.id),120);}
+    fetchBrowse();
+  }else renderAll();
+}
+async function fetchBrowse(loadMore=false){
+  if(!loadMore)state.browseOffset=0;
+  const r=currentRoute;
+  let items,total;
+  if(r.mylist){items=state.watchlist;total=items.length;}
+  else{
+    const p=new URLSearchParams({limit:'24',offset:String(state.browseOffset),sort:$('#sortSelect').value||'latest'});
+    if(r.type)p.set('type',r.type);
+    if(r.genre)p.set('genre',r.genre);
+    const g=$('#genreSelect').value;if(g&&!r.genre)p.set('genre',g);
+    const y=$('#yearSelect').value;if(y)p.set('year',y);
+    const q=$('#searchInput').value.trim();if(q)p.set('q',q);
+    try{const d=await api('/api/catalog?'+p);items=d.items||[];total=d.total||0;}
+    catch{items=[];total=0;}
+  }
+  if(loadMore){state.browseOffset+=24;$('#browseGrid').innerHTML+=(items.map(x=>card(x))).join('');}
+  else{$('#browseGrid').innerHTML=items.map(x=>card(x)).join('')||`<p class="empty-state">${t('noResults')}</p>`;}
+  $('#resultsCount').textContent=`${total} ${state.lang==='ar'?'عمل':'titles'}`;
+  $('#loadMoreBtn').hidden=items.length<24||(state.browseOffset+items.length)>=total||Boolean(r.mylist);
+}
+
+/* ---------- Details ---------- */
+async function openDetails(cid){
+  try{
+    const d=await api('/api/content/'+encodeURIComponent(cid));
+    state.detailData=d;state.active=d.item;state.seasons=d.seasons||[];
+    const x=d.item;
+    $('#detailCover').style.backgroundImage=x.backdrop||x.poster?`url("${esc(x.backdrop||x.poster)}")`:'none';
+    $('#detailTitle').textContent=x.title+(x.title_en?`  /  ${x.title_en}`:'');
+    $('#detailMeta').innerHTML=[typeLabel(x.type),x.year,x.rating?`★ ${esc(x.rating)}`:'',x.duration,x.genre].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+    $('#detailDescription').textContent=x.description||t('intro');
+    $('#detailLockNote').hidden=Boolean(d.canWatch);
+    $('#detailSeasons').hidden=!state.seasons.length;
+    renderSeasons();
+    $('#detailRelated').hidden=!(d.related||[]).length;
+    $('#relatedCards').innerHTML=(d.related||[]).map(y=>card(y)).join('');
+    renderRating();renderComments();
+    openModal($('#detailsModal'));
+  }catch(err){toast(err.message);}
+}
+function renderSeasons(){
+  const el=$('#detailSeasons');if(!state.seasons.length){el.hidden=true;return;}
+  el.hidden=false;
+  if(!state.currentSeason||!state.seasons.some(s=>s.id===state.currentSeason))state.currentSeason=state.seasons[0].id;
+  const season=state.seasons.find(s=>s.id===state.currentSeason);
+  el.innerHTML=`<div class="season-head"><h3>${t('episodes')}</h3><div class="season-tabs">${state.seasons.map(s=>`<button class="${s.id===state.currentSeason?'active':''}" data-season="${esc(s.id)}">${t('season')} ${s.season_number}</button>`).join('')}</div></div>
+  <div class="episode-list">${(season.episodes||[]).map((ep,i)=>`<button class="episode-row" data-episode="${esc(ep.id)}" data-ep-index="${i}"><span class="ep-num">${String(ep.episode_number).padStart(2,'0')}</span><span class="ep-info"><b>${esc(ep.title)}</b>${ep.description?`<small>${esc(ep.description)}</small>`:''}</span><span class="ep-dur">${esc(ep.duration||'')}</span><span class="ep-play">▶</span></button>`).join('')||`<p class="empty-state">${t('empty')}</p>`}</div>`;
+}
+async function renderRating(){
+  const cid=state.active?.id;if(!cid)return;
+  if(!state.ratingCache[cid]){try{state.ratingCache[cid]=await api('/api/ratings?content_id='+encodeURIComponent(cid));}catch{state.ratingCache[cid]={average:0,count:0};}}
+  const r=state.ratingCache[cid];
+  $('#ratingAverage').textContent=r.average?`★ ${r.average} (${r.count})`:'—';
+  $('#ratingButtons').innerHTML=Array.from({length:10},(_,i)=>`<button data-score="${i+1}" class="${state.ratings[cid]===i+1?'selected':''}">${i+1}</button>`).join('');
+}
+async function renderComments(){
+  const cid=state.active?.id;if(!cid)return;
+  if(!state.commentCache[cid]){try{state.commentCache[cid]=(await api('/api/comments?content_id='+encodeURIComponent(cid))).items||[];}catch{state.commentCache[cid]=[];}}
+  const list=state.commentCache[cid];
+  $('#commentList').innerHTML=list.map(c=>`<div class="comment-item"><strong>${esc(c.username)}</strong><time>${esc(String(c.created_at||'').slice(0,16))}</time><p>${esc(c.body)}</p></div>`).join('')||`<p class="empty-state">${t('empty')}</p>`;
+}
+async function toggleSave(cid){
+  if(!requireLogin(()=>toggleSave(cid)))return;
+  const has=state.watchlist.some(w=>w.id===cid);
+  try{
+    await api('/api/user/watchlist',{method:has?'DELETE':'POST',body:{content_id:cid}});
+    state.watchlist=has?state.watchlist.filter(w=>w.id!==cid):[...await api('/api/user/watchlist').then(d=>d.items||[]),];
+    if(!has){const d=await api('/api/user/watchlist');state.watchlist=d.items||[];}
+    toast(has?t('removed'):t('saved'));renderAll();
+  }catch(err){toast(err.message);}
+}
+
+/* ---------- Player (login required) ---------- */
+function playVideo(url,kind,title,episodeId){
+  if(!requireLogin(()=>playVideo(url,kind,title,episodeId)))return;
+  if(!url){toast('لا يوجد رابط فيديو لهذا العمل بعد');return;}
+  const mount=$('#playerMount');
+  const safe=esc(url);
+  const isEmbed=/youtube|youtu\.be|vimeo|iframe|embed/i.test(url);
+  mount.innerHTML=isEmbed
+    ?`<iframe src="${safe}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`
+    :`<video src="${safe}" controls autoplay playsinline></video>`;
+  $('#playerTitle').textContent=title||'';
+  $('#nextEpisodeBtn').hidden=!episodeId;
+  openModal($('#playerModal'));
+  const cid=state.active?.id;
+  if(cid){
+    api('/api/views',{method:'POST',body:{content_id:cid}}).catch(()=>{});
+    const vid=mount.querySelector('video');
+    if(vid){
+      let last=0;
+      vid.addEventListener('timeupdate',()=>{
+        const now=Math.floor(vid.currentTime);
+        if(now-last>=10){last=now;api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});}
+      });
+      vid.addEventListener('ended',()=>{api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:0,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});});
+    }
+  }
+}
+function playTitle(cid){
+  const x=state.items.find(i=>i.id===cid)||state.detailData?.item;
+  if(!x)return;
+  if(!requireLogin(()=>playTitle(cid)))return;
+  openDetails(cid).then(async()=>{
+    const d=state.detailData;if(!d||!d.canWatch)return;
+    if(state.seasons.length){
+      const season=state.seasons.find(s=>s.id===state.currentSeason)||state.seasons[0];
+      const ep=(season.episodes||[])[0];
+      if(ep){closeModal($('#detailsModal'));state.currentEpisode=0;playVideo(ep.video_url,ep.video_kind,`${x.title} — ${ep.title}`,ep.id);return;}
+    }
+    closeModal($('#detailsModal'));
+    playVideo(d.item.video_url,d.item.video_kind,x.title,null);
+  });
+}
+function nextEpisode(){
+  const season=state.seasons.find(s=>s.id===state.currentSeason);
+  if(!season)return;
+  const eps=season.episodes||[],next=(state.currentEpisode??-1)+1;
+  if(next<eps.length){state.currentEpisode=next;const ep=eps[next];playVideo(ep.video_url,ep.video_kind,`${state.active?.title||''} — ${ep.title}`,ep.id);}
+  else{toast(state.lang==='ar'?'انتهت الحلقات':'No more episodes');closeModal($('#playerModal'));}
+}
+
+/* ---------- Events ---------- */
+function bindUI(){
+  document.addEventListener('click',e=>{
+    const close=e.target.closest('[data-close]');if(close){closeAll();return;}
+    const link=e.target.closest('a[data-link]');if(link){e.preventDefault();go(link.getAttribute('href'));return;}
+    const play=e.target.closest('[data-play]');if(play){e.stopPropagation();playTitle(play.dataset.play);return;}
+    const cardEl=e.target.closest('.poster-card');if(cardEl){openDetails(cardEl.dataset.id);return;}
+    const heroDot=e.target.closest('[data-hero]');if(heroDot){state.heroIndex=Number(heroDot.dataset.hero);renderHero();return;}
+    const genre=e.target.closest('[data-genre]');if(genre){go('/genre/'+encodeURIComponent(genre.dataset.genre));return;}
+    const typeChip=e.target.closest('#typeChips button');if(typeChip){
+      const map={movie:'/movies',series:'/series',anime:'/anime',trailer:'/trailers','':'/browse'};
+      go(map[typeChip.dataset.type]||'/browse');return;
+    }
+    const seasonBtn=e.target.closest('[data-season]');if(seasonBtn){state.currentSeason=seasonBtn.dataset.season;renderSeasons();return;}
+    const epBtn=e.target.closest('[data-episode]');if(epBtn){state.currentEpisode=Number(epBtn.dataset.epIndex);const ep=state.seasons.find(s=>s.id===state.currentSeason)?.episodes?.[state.currentEpisode];if(ep){closeModal($('#detailsModal'));playVideo(ep.video_url,ep.video_kind,`${state.active?.title||''} — ${ep.title}`,ep.id);}return;}
+    const score=e.target.closest('[data-score]');if(score){
+      if(!requireLogin(()=>score.click()))return;
+      api('/api/ratings',{method:'POST',body:{content_id:state.active.id,score:Number(score.dataset.score)}}).then(()=>{state.ratings[state.active.id]=Number(score.dataset.score);delete state.ratingCache[state.active.id];renderRating();toast(state.lang==='ar'?'تم حفظ تقييمك':'Rating saved');}).catch(err=>toast(err.message));
+      return;
+    }
+    const authTab=e.target.closest('[data-auth-tab]');if(authTab){
+      $$('[data-auth-tab]').forEach(b=>b.classList.toggle('selected',b===authTab));
+      $('#loginForm').hidden=authTab.dataset.authTab!=='login';$('#registerForm').hidden=authTab.dataset.authTab!=='register';return;
+    }
+    const profTab=e.target.closest('[data-profile-tab]');if(profTab){
+      $$('[data-profile-tab]').forEach(b=>b.classList.toggle('active',b===profTab));renderProfileList(profTab.dataset.profileTab);return;
+    }
+    if(e.target.closest('#detailPlay')){playTitle(state.active?.id);return;}
+    if(e.target.closest('#detailSave')){toggleSave(state.active?.id);return;}
+    if(e.target.closest('#detailShare')){const u=location.origin+'/title/'+encodeURIComponent(state.active?.id||'');navigator.clipboard?.writeText(u).catch(()=>{});toast(t('copyLink'));return;}
+    if(e.target.closest('#heroPlay')){const x=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];playTitle(x?.id);return;}
+    if(e.target.closest('#heroInfo')){const x=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];if(x)openDetails(x.id);return;}
+    if(e.target.closest('#guestLoginBtn')){requireLogin();return;}
+    if(e.target.closest('#profileBtn')){
+      if(state.user){openModal($('#profileModal'));renderProfileList('history');}
+      else requireLogin();
+      return;
+    }
+    if(e.target.closest('#logoutBtn')){api('/api/auth/logout',{method:'POST'}).finally(()=>{state.user=null;state.watchlist=[];state.history=[];closeAll();loadSession();renderAll();toast(state.lang==='ar'?'تم تسجيل الخروج':'Signed out');});return;}
+    if(e.target.closest('#nextEpisodeBtn')){nextEpisode();return;}
+    if(e.target.closest('#mobileMenu')){$('#mainNav').classList.toggle('open');return;}
+    if(e.target.closest('#langBtn')){state.lang=state.lang==='ar'?'en':'ar';applyLang();renderAll();return;}
+    if(e.target.closest('#loadMoreBtn')){fetchBrowse(true);return;}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')closeAll();
+    if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus();}
+  });
+  let searchTimer;$('#searchInput').addEventListener('input',()=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{
+      const q=$('#searchInput').value.trim();
+      if(q&&currentRoute.view==='home'){go('/search?q='+encodeURIComponent(q));return;}
+      if(currentRoute.view==='browse')fetchBrowse();
+    },300);
+  });
+  $('#loginForm').addEventListener('submit',e=>{e.preventDefault();authSubmit(e.currentTarget,'login');});
+  $('#registerForm').addEventListener('submit',e=>{e.preventDefault();authSubmit(e.currentTarget,'register');});
+  $('#commentForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!requireLogin(()=>$('#commentForm').requestSubmit()))return;
+    const body=$('#commentText').value.trim();if(!body)return;
+    try{await api('/api/comments',{method:'POST',body:{content_id:state.active.id,body}});$('#commentText').value='';delete state.commentCache[state.active.id];renderComments();toast(state.lang==='ar'?'تم نشر تعليقك':'Comment posted');}
+    catch(err){toast(err.message);}
+  });
+  ['#genreSelect','#yearSelect','#sortSelect'].forEach(s=>$(s).addEventListener('change',()=>fetchBrowse()));
+  $('#heroIndicators').addEventListener('click',()=>{});
+  setInterval(()=>{if(state.heroItems.length>1&&currentRoute.view==='home'&&!document.hidden){state.heroIndex=(state.heroIndex+1)%state.heroItems.length;renderHero();}},7000);
+}
+function renderProfile(){
+  const u=state.user;
+  $('#profileLabel').textContent=u?u.username:t('login');
+  $('#avatarMini').textContent=u?(u.username[0]||'ز').toUpperCase():'ز';
+  if(u){$('#profileName').textContent=u.username;$('#profileEmail').textContent=u.email||'';$('#profileAvatar').textContent=(u.username[0]||'ز').toUpperCase();
+    $('#profileStats').innerHTML=`<div><b>${state.watchlist.length}</b><span>${t('navList')}</span></div><div><b>${state.history.length}</b><span>${t('profileHistoryTab')}</span></div><div><b>${esc(u.role)}</b><span>Role</span></div>`;
+    renderProfileList('history');
+  }
+}
+function renderProfileList(tab){
+  const items=tab==='watchlist'?state.watchlist:state.history;
+  $('#profileList').innerHTML=items.map(x=>`<button class="history-row" data-id="${esc(x.id)}"><span class="history-thumb">${posterURL(x)?`<img src="${esc(posterURL(x))}" alt="">`:'ز'}</span><span><b>${esc(x.title)}</b><small>${esc(typeLabel(x.type))} · ${esc(x.year||'')}</small></span><span class="history-arrow">↗</span></button>`).join('')||`<p class="empty-state">${t('empty')}</p>`;
+  $$('#profileList .history-row').forEach(b=>b.addEventListener('click',()=>{closeModal($('#profileModal'));openDetails(b.dataset.id);}));
+}
+
+init();

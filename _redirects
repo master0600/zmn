@@ -1,0 +1,10 @@
+/admin    /admin.html    200
+/browse   /index.html    200
+/search   /index.html    200
+/movies   /index.html    200
+/series   /index.html    200
+/anime    /index.html    200
+/trailers /index.html    200
+/mylist   /index.html    200
+/title/*  /index.html    200
+/genre/*  /index.html    200
