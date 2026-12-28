@@ -2,11 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const state={items:[],user:null,active:null,lang:localStorage.getItem('zmn_lang')||'ar',visitor:localStorage.getItem('zmn_visitor')||crypto.randomUUID().replaceAll('-',''),history:[],watchlist:[],ratings:{},heroIndex:0,heroItems:[],browseOffset:0,browseTotal:0,pendingAction:null,seasons:[],currentSeason:null,currentEpisode:null,commentCache:{},ratingCache:{},detailData:null};
 localStorage.setItem('zmn_visitor',state.visitor);
-
-const dict={
-ar:{navHome:'الرئيسية',navMovies:'أفلام',navSeries:'مسلسلات',navAnime:'أنمي',navTrailers:'إعلانات',navList:'قائمتي',heroEyebrow:'حكايات مختارة من زَمَن',discover:'اكتشف الآن',details:'التفاصيل',welcome:'مرحباً بك في عالم',intro:'من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.',continue:'تابع المشاهدة',trending:'الأكثر رواجاً',trendingSub:'الأعمال التي يتحدث عنها الجميع',series:'مسلسلات تستحق وقتك',seriesSub:'رحلات لا تنتهي بحلقة واحدة',animeTitle:'عالم آخر،<br><em>حكايات بلا حدود.</em>',animeSub:'اكتشف عوالم الأنمي المختارة في مكان واحد.',exploreAnime:'استكشف الأنمي ↗',anime:'أنمي مختار',animeSub2:'عوالم وشخصيات لا تُنسى',new:'وصل حديثاً',newSub:'أحدث الإضافات إلى مكتبة زَمَن',genresTitle:'اختر الحكاية التي تناسب مزاجك',mylist:'قائمتي',mylistSub:'احتفظ بما تريد مشاهدته لاحقاً',viewAll:'عرض الكل ↗',watch:'مشاهدة',share:'مشاركة',rateThis:'قيّم هذا العمل',comments:'التعليقات',sendComment:'إرسال التعليق',related:'قد يعجبك أيضاً',nextEpisode:'الحلقة التالية ⏭',loginToWatch:'سجّل الدخول لمشاهدة هذا المحتوى',loginRequired:'يجب تسجيل الدخول أولاً لمشاهدة المحتوى',filterAll:'الكل',filterAllGenres:'كل التصنيفات',filterAllYears:'كل السنوات',sortLatest:'الأحدث',sortPopular:'الأكثر مشاهدة',sortRating:'الأعلى تقييماً',sortTitle:'حسب الاسم',loadMore:'عرض المزيد',login:'دخول',profileHistoryTab:'سجل المشاهدة',logout:'تسجيل الخروج',saved:'أُضيف إلى قائمتي',removed:'أُزيل من قائمتي',empty:'لا يوجد محتوى هنا بعد.',noResults:'لا توجد نتائج مطابقة',episodes:'الحلقات',season:'الموسم',commentLogin:'سجّل الدخول لتكتب تعليقاً',ratingLogin:'سجّل الدخول لتقييم العمل',copyLink:'تم نسخ الرابط',welcomeBack:'أهلاً بعودتك',guestBanner:'سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك',loginAction:'تسجيل الدخول',browseEyebrow:'ZMN COLLECTION',browseAll:'المكتبة الكاملة',browseAllSub:'كل الأعمال في عالم زَمَن',browseMovies:'الأفلام',browseMoviesSub:'حكايات تستحق أمسيتك',browseSeries:'المسلسلات',browseSeriesSub:'رحلات لا تنتهي بحلقة واحدة',browseAnime:'عالم الأنمي',browseAnimeSub:'عوالم وشخصيات لا تُنسى',browseTrailers:'الإعلانات',browseTrailersSub:'لقطات أولى من عالم زَمَن',browseMyList:'قائمتي',browseMyListSub:'الأعمال التي حفظتها للمشاهدة لاحقاً',browseSearch:'نتائج البحث',browseGenre:'تصنيف',footer:'كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.'},
-en:{navHome:'Home',navMovies:'Movies',navSeries:'Series',navAnime:'Anime',navTrailers:'Trailers',navList:'My List',heroEyebrow:'CURATED STORIES FROM ZMN',discover:'Discover',details:'Details',welcome:'Welcome to the world of',intro:'From timeless tales to new discoveries, your time deserves the best.',continue:'Continue Watching',trending:'Trending Now',trendingSub:'Stories everyone is talking about',series:'Series Worth Your Time',seriesSub:'Journeys that go beyond one episode',animeTitle:'Another world,<br><em>endless stories.</em>',animeSub:'Discover the best anime worlds in one place.',exploreAnime:'Explore Anime ↗',anime:'Featured Anime',animeSub2:'Worlds and characters you never forget',new:'Just Arrived',newSub:'The latest additions to ZMN',genresTitle:'Find a story that fits your mood',mylist:'My List',mylistSub:'Save what you want to watch later',viewAll:'View All ↗',watch:'Watch',share:'Share',rateThis:'Rate this title',comments:'Comments',sendComment:'Post Comment',related:'You May Also Like',nextEpisode:'Next Episode ⏭',loginToWatch:'Sign in to watch this title',loginRequired:'Please sign in first to watch content',filterAll:'All',filterAllGenres:'All Genres',filterAllYears:'All Years',sortLatest:'Latest',sortPopular:'Most Watched',sortRating:'Top Rated',sortTitle:'A–Z',loadMore:'Load More',login:'Sign In',profileHistoryTab:'Watch History',logout:'Sign Out',saved:'Added to My List',removed:'Removed from My List',empty:'No content here yet.',noResults:'No matching titles',episodes:'Episodes',season:'Season',commentLogin:'Sign in to post a comment',ratingLogin:'Sign in to rate',copyLink:'Link copied',welcomeBack:'Welcome back',guestBanner:'Sign in to watch movies, series and save your list',loginAction:'Sign In',browseEyebrow:'ZMN COLLECTION',browseAll:'Full Library',browseAllSub:'Every title in the ZMN universe',browseMovies:'Movies',browseMoviesSub:'Stories worth your evening',browseSeries:'Series',browseSeriesSub:'Journeys beyond a single episode',browseAnime:'Anime Universe',browseAnimeSub:'Worlds and characters you never forget',browseTrailers:'Trailers',browseTrailersSub:'First glimpses from ZMN',browseMyList:'My List',browseMyListSub:'Titles saved for later',browseSearch:'Search Results',browseGenre:'Genre',footer:'Every story deserves time. Thank you for choosing ZMN.'}
-};
+const dict={...};
 
 const t=k=>dict[state.lang]?.[k]||dict.ar[k]||k;
 const I18N_NODES=$$('[data-t]');
@@ -37,7 +33,7 @@ function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').inne
 async function init(){
   applyLang();
   bindUI();
-  await Promise.allSettled([loadCatalog(),loadSession()]);
+  await Promise.allSetted([loadCatalog(),loadSession()]);
   renderAll();
   route();
   window.addEventListener('popstate',route);
@@ -258,10 +254,17 @@ async function toggleSave(cid){
   if(!requireLogin(()=>toggleSave(cid)))return;
   const has=state.watchlist.some(w=>w.id===cid);
   try{
-    await api('/api/user/watchlist',{method:has?'DELETE':'POST',body:{content_id:cid}});
-    state.watchlist=has?state.watchlist.filter(w=>w.id!==cid):[...await api('/api/user/watchlist').then(d=>d.items||[]),];
-    if(!has){const d=await api('/api/user/watchlist');state.watchlist=d.items||[];}
-    toast(has?t('removed'):t('saved'));renderAll();
+    if(has){
+      await api('/api/user/watchlist',{method:'DELETE',body:{content_id:cid}});
+      state.watchlist=state.watchlist.filter(w=>w.id!==cid);
+      toast(t('removed'));
+    }else{
+      await api('/api/user/watchlist',{method:'POST',body:{content_id:cid}});
+      const c=await env.DB.prepare("SELECT id FROM content WHERE id=? AND status='published'").bind(cid).first();
+      state.watchlist.push({id:cid,title:state.active.title,year:state.active.year,type:state.active.type}); // simplified
+      toast(t('saved'));
+    }
+    renderAll();
   }catch(err){toast(err.message);}
 }
 
@@ -286,7 +289,8 @@ function playVideo(url,kind,title,episodeId){
       let last=0;
       vid.addEventListener('timeupdate',()=>{
         const now=Math.floor(vid.currentTime);
-        if(now-last>=10){last=now;api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});}
+        if(now-last>=10){last=now;api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});
+        }
       });
       vid.addEventListener('ended',()=>{api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:0,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});});
     }
@@ -387,7 +391,10 @@ function renderProfile(){
   const u=state.user;
   $('#profileLabel').textContent=u?u.username:t('login');
   $('#avatarMini').textContent=u?(u.username[0]||'ز').toUpperCase():'ز';
-  if(u){$('#profileName').textContent=u.username;$('#profileEmail').textContent=u.email||'';$('#profileAvatar').textContent=(u.username[0]||'ز').toUpperCase();
+  if(u){
+    $('#profileName').textContent=u.username;
+    $('#profileEmail').textContent=u.email||'';
+    $('#profileAvatar').textContent=(u.username[0]||'ز').toUpperCase();
     $('#profileStats').innerHTML=`<div><b>${state.watchlist.length}</b><span>${t('navList')}</span></div><div><b>${state.history.length}</b><span>${t('profileHistoryTab')}</span></div><div><b>${esc(u.role)}</b><span>Role</span></div>`;
     renderProfileList('history');
   }
@@ -397,5 +404,9 @@ function renderProfileList(tab){
   $('#profileList').innerHTML=items.map(x=>`<button class="history-row" data-id="${esc(x.id)}"><span class="history-thumb">${posterURL(x)?`<img src="${esc(posterURL(x))}" alt="">`:'ز'}</span><span><b>${esc(x.title)}</b><small>${esc(typeLabel(x.type))} · ${esc(x.year||'')}</small></span><span class="history-arrow">↗</span></button>`).join('')||`<p class="empty-state">${t('empty')}</p>`;
   $$('#profileList .history-row').forEach(b=>b.addEventListener('click',()=>{closeModal($('#profileModal'));openDetails(b.dataset.id);}));
 }
+
+/* ---------- API: user watchlist/history (server-side) ---------- */
+async function userWatchlistGet(){ const a=await requireUser();if(a.response)return a.response; const r=await env.DB.prepare('SELECT c.* FROM watchlist w JOIN content c ON c.id=w.content_id WHERE w.user_id=? AND c.status=\'published\' ORDER BY w.created_at DESC').bind(a.user.id).all();return json({items:r.results||[]}); }
+async function userHistoryGet(){ const a=await requireUser();if(a.response)return a.response; const r=await env.DB.prepare('SELECT c.*,h.progress_seconds,h.duration_seconds,h.updated_at AS watched_at FROM watch_history h JOIN content c ON c.id=h.content_id WHERE h.user_id=? AND c.status=\'published\' ORDER BY h.updated_at DESC LIMIT 30').bind(a.user.id).all();return json({items:r.results||[]}); }
 
 init();
