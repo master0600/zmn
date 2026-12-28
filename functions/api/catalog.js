@@ -15,6 +15,7 @@ export async function onRequestGet({ request, env }) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
   const types = (url.searchParams.get('type') || '').split(',').map(s => s.trim()).filter(t => TYPES.includes(t));
   const genre = (url.searchParams.get('genre') || '').trim().slice(0, 40);
+  const categoryId = (url.searchParams.get('category_id') || '').trim().slice(0, 80);
   const year = Number(url.searchParams.get('year')) || 0;
   const sort = SORTS[url.searchParams.get('sort')] ? url.searchParams.get('sort') : 'latest';
   const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit')) || 60));
@@ -29,6 +30,10 @@ export async function onRequestGet({ request, env }) {
     where += ` AND c.type<>'trailer'`;
   }
   if (genre) { where += ' AND c.genre LIKE ?'; args.push(`%${genre}%`); }
+  if (categoryId) {
+    where += ' AND EXISTS (SELECT 1 FROM content_categories cc WHERE cc.content_id=c.id AND cc.category_id=?)';
+    args.push(categoryId);
+  }
   if (year >= 1888 && year <= 2100) { where += ' AND c.year=?'; args.push(year); }
   if (q) {
     where += ' AND (c.title LIKE ? OR c.title_en LIKE ? OR c.genre LIKE ? OR c.description LIKE ?)';

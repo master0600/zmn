@@ -4,8 +4,16 @@ const fields = ['id', 'title', 'title_en', 'year', 'type', 'genre', 'rating', 'd
 export async function onRequestGet({ request, env }) {
   const denied = requireAdmin(request, env);
   if (denied) return denied;
-  const r = await env.DB.prepare('SELECT * FROM content ORDER BY updated_at DESC,created_at DESC').all();
-  return json({ items: r.results || [] });
+  const r = await env.DB.prepare(`SELECT c.*,cc.category_id
+    FROM content c LEFT JOIN content_categories cc ON cc.content_id=c.id
+    ORDER BY c.updated_at DESC,c.created_at DESC`).all();
+  const items = new Map();
+  for (const row of r.results || []) {
+    const { category_id: categoryId, ...item } = row;
+    if (!items.has(item.id)) items.set(item.id, { ...item, category_ids: [] });
+    if (categoryId) items.get(item.id).category_ids.push(categoryId);
+  }
+  return json({ items: [...items.values()] });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -31,11 +39,31 @@ export async function onRequestPost({ request, env }) {
     featured: d.featured ? 1 : 0,
     status: ['published', 'draft', 'hidden'].includes(d.status) ? d.status : 'published'
   };
+  const hasCategorySelection = Array.isArray(d.category_ids);
+  const categoryIds = [...new Set((hasCategorySelection ? d.category_ids : []).map(x => clean(x, 80)).filter(Boolean))].slice(0, 40);
   if (!data.title) return fail('عنوان العمل مطلوب');
   if (data.video_url && !/^https:\/\//i.test(data.video_url)) return fail('يجب أن يبدأ رابط الفيديو بـ HTTPS');
   if (data.poster && !/^https:\/\//i.test(data.poster)) return fail('يجب أن يبدأ رابط الملصق بـ HTTPS');
   if (data.backdrop && !/^https:\/\//i.test(data.backdrop)) return fail('يجب أن تبدأ صورة الخلفية بـ HTTPS');
+
+  let categoryRows = [];
+  if (categoryIds.length) {
+    const placeholders = categoryIds.map(() => '?').join(',');
+    const result = await env.DB.prepare(`SELECT id,applies_to FROM site_categories WHERE id IN (${placeholders})`).bind(...categoryIds).all();
+    categoryRows = result.results || [];
+    if (categoryRows.length !== categoryIds.length) return fail('أحد التصنيفات المحددة لم يعد موجوداً', 409);
+    if (categoryRows.some(row => !String(row.applies_to || '').split(',').includes(data.type))) {
+      return fail('هذا التصنيف غير مخصص لنوع المحتوى المحدد', 400);
+    }
+  }
+
   const vals = fields.map(k => data[k]);
-  await env.DB.prepare(`INSERT INTO content(${fields.join(',')}) VALUES(${fields.map(() => '?').join(',')}) ON CONFLICT(id) DO UPDATE SET ${fields.slice(1).map(k => `${k}=excluded.${k}`).join(',')},updated_at=CURRENT_TIMESTAMP`).bind(...vals).run();
-  return json({ ok: true, id: data.id });
+  const statements = [env.DB.prepare(`INSERT INTO content(${fields.join(',')}) VALUES(${fields.map(() => '?').join(',')})
+    ON CONFLICT(id) DO UPDATE SET ${fields.slice(1).map(k => `${k}=excluded.${k}`).join(',')},updated_at=CURRENT_TIMESTAMP`).bind(...vals)];
+  if (hasCategorySelection) {
+    statements.push(env.DB.prepare('DELETE FROM content_categories WHERE content_id=?').bind(data.id));
+    statements.push(...categoryIds.map(categoryId => env.DB.prepare('INSERT INTO content_categories(content_id,category_id) VALUES(?,?)').bind(data.id, categoryId)));
+  }
+  await env.DB.batch(statements);
+  return json({ ok: true, id: data.id, category_ids: categoryRows.map(row => row.id) });
 }

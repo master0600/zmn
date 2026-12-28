@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS seasons (
 CREATE TABLE IF NOT EXISTS episodes (
  id TEXT PRIMARY KEY, season_id TEXT NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
  episode_number INTEGER NOT NULL, title TEXT NOT NULL, description TEXT DEFAULT '',
- duration TEXT DEFAULT '', video_url TEXT DEFAULT '', video_kind TEXT DEFAULT 'licensed',
+ duration TEXT DEFAULT '', video_url TEXT DEFAULT '', download_url TEXT DEFAULT '', video_kind TEXT DEFAULT 'licensed',
  UNIQUE(season_id,episode_number)
 );
 CREATE TABLE IF NOT EXISTS watchlist (
@@ -99,8 +99,17 @@ CREATE TABLE IF NOT EXISTS ip_bans (
 );
 CREATE TABLE IF NOT EXISTS site_categories (
  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ applies_to TEXT NOT NULL DEFAULT 'series,anime',
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS content_categories (
+ content_id TEXT NOT NULL REFERENCES content(id) ON DELETE CASCADE,
+ category_id TEXT NOT NULL REFERENCES site_categories(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(content_id,category_id)
+);
+CREATE INDEX IF NOT EXISTS content_categories_category_idx ON content_categories(category_id,content_id);
+CREATE INDEX IF NOT EXISTS content_categories_content_idx ON content_categories(content_id,category_id);
 CREATE INDEX IF NOT EXISTS ip_bans_created_idx ON ip_bans(created_at);
 CREATE INDEX IF NOT EXISTS site_categories_name_idx ON site_categories(name COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS content_type_idx ON content(type,status);

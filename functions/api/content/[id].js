@@ -13,10 +13,10 @@ export async function onRequestGet({ request, params, env }) {
   if (item.type === 'series' || item.type === 'anime') {
     const s = await env.DB.prepare('SELECT * FROM seasons WHERE content_id=? ORDER BY season_number').bind(params.id).all();
     seasons = await Promise.all((s.results || []).map(async season => {
-      const eps = (await env.DB.prepare('SELECT id,episode_number,title,description,duration,video_url,video_kind FROM episodes WHERE season_id=? ORDER BY episode_number').bind(season.id).all()).results || [];
+      const eps = (await env.DB.prepare('SELECT id,episode_number,title,description,duration,video_url,download_url,video_kind FROM episodes WHERE season_id=? ORDER BY episode_number').bind(season.id).all()).results || [];
       return {
         ...season,
-        episodes: eps.map(ep => user ? ep : { ...ep, video_url: null })
+        episodes: eps.map(ep => user ? ep : { ...ep, video_url: null, download_url: null })
       };
     }));
   }
