@@ -283,6 +283,7 @@ function go(url){
 }
 function route(){
   closeAll();
+  if(parseRoute().view!=='episode')$('#episodePlayerMount').innerHTML='';
   currentRoute=parseRoute();
   const home=$('#homeView'),browse=$('#browseView'),episode=$('#episodeView');
   home.hidden=currentRoute.view!=='home';
