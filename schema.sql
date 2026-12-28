@@ -82,6 +82,12 @@ CREATE TABLE IF NOT EXISTS views (
  id TEXT PRIMARY KEY, content_id TEXT NOT NULL REFERENCES content(id) ON DELETE CASCADE,
  visitor_hash TEXT NOT NULL, viewed_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS site_visits (
+ session_id TEXT PRIMARY KEY, visitor_hash TEXT NOT NULL, page_path TEXT NOT NULL,
+ device_type TEXT NOT NULL CHECK(device_type IN ('mobile','desktop')),
+ started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ duration_seconds INTEGER NOT NULL DEFAULT 0 CHECK(duration_seconds >= 0)
+);
 CREATE TABLE IF NOT EXISTS reports (
  id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
  comment_id TEXT REFERENCES comments(id) ON DELETE CASCADE,
@@ -92,4 +98,7 @@ CREATE INDEX IF NOT EXISTS content_type_idx ON content(type,status);
 CREATE INDEX IF NOT EXISTS content_featured_idx ON content(featured,status);
 CREATE INDEX IF NOT EXISTS comments_content_idx ON comments(content_id,status,created_at);
 CREATE INDEX IF NOT EXISTS views_content_idx ON views(content_id,viewed_at);
+CREATE INDEX IF NOT EXISTS site_visits_started_idx ON site_visits(started_at);
+CREATE INDEX IF NOT EXISTS site_visits_page_idx ON site_visits(page_path,started_at);
+CREATE INDEX IF NOT EXISTS site_visits_visitor_idx ON site_visits(visitor_hash,started_at);
 CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at);

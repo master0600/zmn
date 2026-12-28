@@ -35,16 +35,16 @@
 <div class="hero-buttons"><button class="btn btn-primary" id="heroPlay">▶ <span data-t="discover">اكتشف الآن</span></button><button class="btn btn-secondary" id="heroInfo">ⓘ <span data-t="details">التفاصيل</span></button></div>
 </div><div class="hero-side-note">STORIES THAT STAY <b>／</b> ZMN ORIGINAL</div><div class="hero-indicators" id="heroIndicators"></div><div class="hero-scroll">SCROLL TO EXPLORE <span>↓</span></div></section>
 
-<div class="page-shell"><section class="intro-row"><div><div class="eyebrow small"><i></i><span data-t="welcome">مرحباً بك في عالم</span></div><h2>زَمَن<span class="red-period">.</span></h2></div><p data-t="intro">من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.</p></section>
+<div class="page-shell"><section class="intro-row"><div><div class="eyebrow small"><i></i><span data-t="welcome">مرحباً بك في عالم</span></div><h2 id="siteTitle">زَمَن<span class="red-period">.</span></h2></div><p id="siteTagline">من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.</p></section>
 <div class="guest-banner" id="guestBanner"><span>🔒 <span data-t="guestBanner">سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك</span></span><button class="btn btn-primary" id="guestLoginBtn" data-t="loginAction">تسجيل الدخول</button></div>
 <section class="shelf" id="continueShelf" hidden><div class="shelf-head"><div><span class="eyebrow small">YOUR JOURNEY</span><h2 data-t="continue">تابع المشاهدة</h2></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="continueCards"></div></section>
-<section class="shelf" id="movies"><div class="shelf-head"><div><span class="eyebrow small">CURATED FOR YOU</span><h2 data-t="trending">الأكثر رواجاً</h2><p data-t="trendingSub">الأعمال التي يتحدث عنها الجميع</p></div><a href="/movies?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="trendingCards"></div></section>
-<section class="shelf" id="series"><div class="shelf-head"><div><span class="eyebrow small">LONG FORM STORIES</span><h2 data-t="series">مسلسلات تستحق وقتك</h2><p data-t="seriesSub">رحلات لا تنتهي بحلقة واحدة</p></div><a href="/series?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="seriesCards"></div></section>
-<section class="feature-strip"><div class="feature-copy"><span class="eyebrow small">THE ANIME DIMENSION</span><h2 data-t="animeTitle">عالم آخر،<br><em>حكايات بلا حدود.</em></h2><p data-t="animeSub">اكتشف عوالم الأنمي المختارة في مكان واحد.</p><a class="btn btn-secondary" href="/anime?v=2" data-link data-t="exploreAnime">استكشف الأنمي ↗</a></div><div class="feature-art"><div class="feature-orbit orbit-one"></div><div class="feature-orbit orbit-two"></div><div class="feature-glow"></div><span>ZMN / ANIME</span></div></section>
-<section class="shelf" id="anime"><div class="shelf-head"><div><span class="eyebrow small">ANIMATION &amp; ANIME</span><h2 data-t="anime">أنمي مختار</h2><p data-t="animeSub">عوالم وشخصيات لا تُنسى</p></div><a href="/anime?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="animeCards"></div></section>
-<section class="shelf" id="new"><div class="shelf-head"><div><span class="eyebrow small">JUST ARRIVED</span><h2 data-t="new">وصل حديثاً</h2><p data-t="newSub">أحدث الإضافات إلى مكتبة زَمَن</p></div><a href="/movies?sort=latest" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="newCards"></div></section>
-<section class="genre-area"><div><span class="eyebrow small">FIND YOUR MOOD</span><h2 data-t="genresTitle">اختر الحكاية التي تناسب مزاجك</h2></div><div class="genre-pills" id="genres"></div></section>
-<section class="shelf" id="mylist"><div class="shelf-head"><div><span class="eyebrow small">SAVED FOR LATER</span><h2 data-t="mylist">قائمتي</h2><p data-t="mylistSub">احتفظ بما تريد مشاهدته لاحقاً</p></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="myListCards"></div></section>
+<section class="shelf" id="movies"><div class="shelf-head"><div><span class="eyebrow small">TOP RATED</span><h2 id="topMoviesTitle">أعلى 10 أفلام تقييماً</h2><p id="topMoviesSubtitle">الأفلام الأعلى تقييماً من مستخدمي زَمَن</p></div><a href="/movies?sort=rating" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="trendingCards"></div></section>
+<section class="shelf" id="series" data-site-section="series"><div class="shelf-head"><div><span class="eyebrow small">LONG FORM STORIES</span><h2 data-t="series">مسلسلات تستحق وقتك</h2><p data-t="seriesSub">رحلات لا تنتهي بحلقة واحدة</p></div><a href="/series?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="seriesCards"></div></section>
+
+
+
+<section class="genre-area" data-site-section="genres"><div><span class="eyebrow small">FIND YOUR MOOD</span><h2 data-t="genresTitle">اختر الحكاية التي تناسب مزاجك</h2></div><div class="genre-pills" id="genres"></div></section>
+<section class="shelf" id="mylist" data-site-section="watchlist"><div class="shelf-head"><div><span class="eyebrow small">SAVED FOR LATER</span><h2 data-t="mylist">قائمتي</h2><p data-t="mylistSub">احتفظ بما تريد مشاهدته لاحقاً</p></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="myListCards"></div></section>
 </div></main>
 
 <main id="browseView" hidden>
@@ -90,7 +90,7 @@
 
 <footer>
 <a class="brand" href="/" data-link><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a>
-<p data-t="footer">كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.</p>
+<p id="footerText">كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.</p>
 <div class="social-links" id="socialLinks"></div>
 <div class="footer-links"><a href="/" data-link data-t="navHome">الرئيسية</a><a href="/anime?v=2" data-link data-t="navAnime">أنمي</a><a href="/admin/">الإدارة</a><span>© 2026 ZMN</span></div>
 </footer>

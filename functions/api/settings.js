@@ -1,6 +1,6 @@
 import { json } from './_shared.js';
 
-const KEYS = ['tiktok', 'youtube', 'telegram'];
+const KEYS = ['tiktok', 'youtube', 'telegram', 'brand_color', 'accent_color', 'site_title', 'site_tagline', 'footer_text', 'show_series', 'show_genres', 'show_continue', 'show_watchlist'];
 
 export async function onRequestGet({ env }) {
   const r = await env.DB.prepare('SELECT key,value FROM site_settings').all();

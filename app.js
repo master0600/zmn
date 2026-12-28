@@ -88,6 +88,18 @@ function renderSocial(){
   el.innerHTML=Object.entries(SOCIAL_META).filter(([k])=>state.social?.[k])
     .map(([k,m])=>`<a class="social-pill" href="${esc(state.social[k])}" target="_blank" rel="noopener noreferrer" aria-label="${m.label}" title="${m.label}">${m.icon}</a>`).join('');
 }
+function applySiteSettings(){
+  const s=state.social||{};
+  if(/^#[0-9a-f]{6}$/i.test(s.brand_color||''))document.documentElement.style.setProperty('--red',s.brand_color);
+  if(/^#[0-9a-f]{6}$/i.test(s.accent_color||''))document.documentElement.style.setProperty('--red2',s.accent_color);
+  $('#siteTitle').textContent=s.site_title||'زَمَن.';
+  $('#siteTagline').textContent=s.site_tagline||t('intro');
+  $('#footerText').textContent=s.footer_text||t('footer');
+  for(const name of ['series','genres','watchlist']){
+    const el=$(`[data-site-section="${name}"]`);if(el)el.hidden=s[`show_${name}`]==='0';
+  }
+  $('#continueShelf').hidden=!state.history.length||s.show_continue==='0';
+}
 function updateGuestBanner(){const el=$('#guestBanner');if(el)el.hidden=Boolean(state.user);}
 
 /* ---------- Auth gating ---------- */
@@ -141,14 +153,13 @@ function shelfHTML(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map
 function renderAll(){
   renderHero();
   const list=state.items;
-  shelfHTML('#trendingCards',[...list].sort((a,b)=>(b.views_count||0)-(a.views_count||0)||b.featured-a.featured).slice(0,12));
+  shelfHTML('#trendingCards',list.filter(x=>x.type==='movie').sort((a,b)=>(Number(b.average_rating)||0)-(Number(a.average_rating)||0)||(Number(b.ratings_count)||0)-(Number(a.ratings_count)||0)).slice(0,10));
   shelfHTML('#seriesCards',list.filter(x=>x.type==='series').slice(0,12));
-  shelfHTML('#animeCards',list.filter(x=>x.type==='anime').slice(0,12));
-  shelfHTML('#newCards',[...list].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,12));
   shelfHTML('#myListCards',state.watchlist);
   shelfHTML('#continueCards',state.history);
-  $('#continueShelf').hidden=!state.history.length;
+  $('#continueShelf').hidden=!state.history.length||state.social?.show_continue==='0';
   renderGenres();
+  applySiteSettings();
   renderProfile();
   updateSaveUI();
 }
@@ -257,6 +268,25 @@ async function reactToComment(btn){
   }catch(err){toast(err.message);}
 }
 
+/* ---------- Page analytics ---------- */
+let trackedPath='',trackedSession='',trackedAt=0;
+function sendAnalytics(seconds=0){
+  const body={visitor_id:state.visitor,session_id:trackedSession,path:trackedPath,seconds};
+  api('/api/analytics',{method:'POST',body}).catch(()=>{});
+}
+function flushAnalytics(){
+  if(!trackedPath||!trackedSession)return;
+  const seconds=Math.min(45,Math.floor((Date.now()-trackedAt)/1000));
+  trackedAt=Date.now();if(seconds>0)sendAnalytics(seconds);
+}
+function trackPage(){
+  const path=location.pathname.slice(0,180)||'/';
+  if(path===trackedPath)return;
+  flushAnalytics();trackedPath=path;trackedSession=crypto.randomUUID().replaceAll('-','');trackedAt=Date.now();sendAnalytics(0);
+}
+setInterval(flushAnalytics,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAnalytics();});
+
 /* ---------- Routing / dedicated pages ---------- */
 const ROUTES={
   '/':{view:'home'},
@@ -315,6 +345,7 @@ function route(){
     document.title='زَمَن | ZMN';
     renderAll();
   }
+  trackPage();
 }
 async function fetchBrowse(loadMore=false){
   if(!loadMore)state.browseOffset=0;
