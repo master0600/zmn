@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090d">
 <meta name="description" content="زَمَن ZMN — اكتشف أفلاماً ومسلسلات وأنمياً وقصصاً تستحق وقتك. سجّل الدخول لمشاهدة المحتوى وحفظ قائمتك.">
-<meta property="og:title" content="زَمَن | ZMN"><meta property="og:description" content="Stories that stay — أفلام، مسلسلات، وأنمي في مكان واحد."><meta property="og:type" content="website"><meta property="og:image" content="/assets/logo.svg">
+<meta property="og:title" content="زَمَن | ZMN"><meta property="og:description" content="Stories that stay — أفلام، مسلسلات، وأنمي في مكان واحد."><meta property="og:type" content="website"><meta property="og:image" content="/assets/logo.png">
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
 <header class="topbar" id="topbar">
-<a class="brand" href="/" data-link aria-label="ZMN"><span class="brand-mark">ز</span><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a>
+<a class="brand" href="/" data-link aria-label="زَمَن"><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a>
 <nav class="main-nav" id="mainNav">
 <a href="/?v=2" data-link data-nav="home" data-t="navHome">الرئيسية</a>
 <a href="/movies?v=2" data-link data-nav="movies" data-t="navMovies">أفلام</a>
 <a href="/series?v=2" data-link data-nav="series" data-t="navSeries">مسلسلات</a>
 <a href="/anime?v=2" data-link data-nav="anime" data-t="navAnime">أنمي</a>
-<a href="/trailers?v=2" data-link data-nav="trailers" data-t="navTrailers">إعلانات</a>
 <a href="/mylist?v=2" data-link data-nav="mylist" data-t="navList">قائمتي</a>
 </nav>
 <div class="top-actions">
-<label class="search-box"><span>⌕</span><input id="searchInput" placeholder="ابحث عن فيلم أو مسلسل..." aria-label="بحث"><kbd>/</kbd></label>
+<label class="search-box" id="searchBox"><span>⌕</span><input id="searchInput" placeholder="ابحث عن فيلم أو مسلسل..." aria-label="بحث"><kbd>/</kbd><button type="button" class="search-close" id="searchClose" aria-label="إغلاق البحث">×</button></label>
+<button class="icon-btn mobile-search-btn" id="mobileSearchBtn" aria-label="بحث">⌕</button>
 <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
 <button class="user-chip" id="profileBtn"><span class="avatar-mini" id="avatarMini">ز</span><span id="profileLabel">دخول</span></button>
 <button class="mobile-menu" id="mobileMenu" aria-label="القائمة">☰</button>
@@ -41,9 +41,9 @@
 <section class="shelf" id="movies"><div class="shelf-head"><div><span class="eyebrow small">CURATED FOR YOU</span><h2 data-t="trending">الأكثر رواجاً</h2><p data-t="trendingSub">الأعمال التي يتحدث عنها الجميع</p></div><a href="/movies?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="trendingCards"></div></section>
 <section class="shelf" id="series"><div class="shelf-head"><div><span class="eyebrow small">LONG FORM STORIES</span><h2 data-t="series">مسلسلات تستحق وقتك</h2><p data-t="seriesSub">رحلات لا تنتهي بحلقة واحدة</p></div><a href="/series?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="seriesCards"></div></section>
 <section class="feature-strip"><div class="feature-copy"><span class="eyebrow small">THE ANIME DIMENSION</span><h2 data-t="animeTitle">عالم آخر،<br><em>حكايات بلا حدود.</em></h2><p data-t="animeSub">اكتشف عوالم الأنمي المختارة في مكان واحد.</p><a class="btn btn-secondary" href="/anime?v=2" data-link data-t="exploreAnime">استكشف الأنمي ↗</a></div><div class="feature-art"><div class="feature-orbit orbit-one"></div><div class="feature-orbit orbit-two"></div><div class="feature-glow"></div><span>ZMN / ANIME</span></div></section>
-<section class="shelf" id="anime"><div class="shelf-head"><div><span class="eyebrow small">ANIMATION & ANIME</span><h2 data-t="anime">أنمي مختار</h2><p data-t="animeSub">عوالم وشخصيات لا تُنسى</p></div><a href="/anime?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="animeCards"></div></section>
+<section class="shelf" id="anime"><div class="shelf-head"><div><span class="eyebrow small">ANIMATION &amp; ANIME</span><h2 data-t="anime">أنمي مختار</h2><p data-t="animeSub">عوالم وشخصيات لا تُنسى</p></div><a href="/anime?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="animeCards"></div></section>
 <section class="shelf" id="new"><div class="shelf-head"><div><span class="eyebrow small">JUST ARRIVED</span><h2 data-t="new">وصل حديثاً</h2><p data-t="newSub">أحدث الإضافات إلى مكتبة زَمَن</p></div><a href="/movies?sort=latest" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="newCards"></div></section>
-<section class="genre-area"><div><span class="eyebrow small">FIND YOUR MOOD</span><h2 data-t="genresTitle">اختر الحكاية التي تناسب مزاجك</h2></div><div class="genre-pills" id="genres"><button data-genre="Action">أكشن <b>↗</b></button><button data-genre="Drama">دراما <b>↗</b></button><button data-genre="Comedy">كوميديا <b>↗</b></button><button data-genre="Thriller">تشويق <b>↗</b></button><button data-genre="Sci-Fi">خيال علمي <b>↗</b></button><button data-genre="Adventure">مغامرة <b>↗</b></button></div></section>
+<section class="genre-area"><div><span class="eyebrow small">FIND YOUR MOOD</span><h2 data-t="genresTitle">اختر الحكاية التي تناسب مزاجك</h2></div><div class="genre-pills" id="genres"></div></section>
 <section class="shelf" id="mylist"><div class="shelf-head"><div><span class="eyebrow small">SAVED FOR LATER</span><h2 data-t="mylist">قائمتي</h2><p data-t="mylistSub">احتفظ بما تريد مشاهدته لاحقاً</p></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="myListCards"></div></section>
 </div></main>
 
@@ -56,7 +56,6 @@
 <button data-type="movie" data-t="navMovies">أفلام</button>
 <button data-type="series" data-t="navSeries">مسلسلات</button>
 <button data-type="anime" data-t="navAnime">أنمي</button>
-<button data-type="trailer" data-t="navTrailers">إعلانات</button>
 </div>
 <div class="filter-selects">
 <select id="genreSelect" aria-label="التصنيف"><option value="" data-t="filterAllGenres">كل التصنيفات</option></select>
@@ -68,25 +67,51 @@
 <div class="load-more-wrap"><button class="btn btn-secondary" id="loadMoreBtn" hidden data-t="loadMore">عرض المزيد</button></div>
 </div></main>
 
-<footer><a class="brand" href="/" data-link><span class="brand-mark">ز</span><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a><p data-t="footer">كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.</p><div class="footer-links"><a href="/" data-link data-t="navHome">الرئيسية</a><a href="/anime?v=2" data-link data-t="navAnime">أنمي</a><a href="/admin/">الإدارة</a><span>© 2026 ZMN</span></div></footer>
+<main id="episodeView" class="episode-page" hidden>
+<div class="episode-hero"><div class="episode-backdrop" id="episodeBackdrop"></div><div class="episode-hero-shade"></div>
+<div class="page-shell episode-hero-content">
+<button class="episode-back" id="episodeBack">↗ <span data-t="backToSeries">العودة إلى العمل</span></button>
+<div class="episode-crumb" id="episodeCrumb"></div>
+<h1 id="episodeHeading"></h1>
+<p id="episodeDescription"></p>
+<div class="episode-chips" id="episodeChips"></div>
+</div></div>
+<div class="page-shell episode-body">
+<div class="episode-player-wrap"><div id="episodePlayerMount"></div><div class="episode-lock" id="episodeLock" hidden>🔒 <span data-t="loginToWatch">سجّل الدخول لمشاهدة هذا المحتوى</span> <button class="btn btn-primary" id="episodeLoginBtn">دخول</button></div></div>
+<div class="episode-nav-row"><button class="btn btn-secondary" id="prevEpisodeBtn" hidden>⟵ <span data-t="prevEpisode">الحلقة السابقة</span></button><button class="btn btn-secondary" id="allEpisodesBtn" data-t="allEpisodes">كل الحلقات</button><button class="btn btn-secondary" id="nextEpisodeBtn" hidden><span data-t="nextEpisode">الحلقة التالية</span> ⟶</button></div>
+
+<section class="rating-panel"><div class="rating-panel-head"><div><span class="eyebrow small">RATE THIS EPISODE</span><h2 data-t="rateEpisode">قيّم هذه الحلقة</h2></div><div class="rating-summary" id="episodeRatingAverage">—</div></div>
+<div class="star-rating" id="episodeStars" role="group" aria-label="التقييم"></div><p class="rating-hint" id="episodeRatingHint" data-t="ratingHint">اختر عدد النجوم (1 إلى 5)</p></section>
+
+<section class="comment-panel"><div class="comment-panel-head"><div><span class="eyebrow small">EPISODE DISCUSSION</span><h2 data-t="episodeComments">تعليقات هذه الحلقة</h2></div><span class="comment-count" id="episodeCommentCount"></span></div>
+<form id="episodeCommentForm" class="comment-compose"><textarea id="episodeCommentText" maxlength="1500" placeholder="شارك رأيك في هذه الحلقة باحترام..."></textarea><button class="btn btn-primary" type="submit" data-t="sendComment">إرسال التعليق</button></form>
+<div id="episodeCommentList" class="comment-list"></div></section>
+</div></main>
+
+<footer>
+<a class="brand" href="/" data-link><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a>
+<p data-t="footer">كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.</p>
+<div class="social-links" id="socialLinks"></div>
+<div class="footer-links"><a href="/" data-link data-t="navHome">الرئيسية</a><a href="/anime?v=2" data-link data-t="navAnime">أنمي</a><a href="/admin/">الإدارة</a><span>© 2026 ZMN</span></div>
+</footer>
 
 <div class="modal" id="detailsModal" aria-hidden="true"><div class="modal-scrim" data-close></div><article class="detail-dialog"><button class="close-btn" data-close>×</button><div class="detail-cover" id="detailCover"></div><div class="detail-content">
 <div class="eyebrow small">ZMN COLLECTION</div><h2 id="detailTitle"></h2><div class="detail-meta" id="detailMeta"></div><p class="detail-description" id="detailDescription"></p>
 <div class="detail-ctas"><button class="btn btn-primary" id="detailPlay">▶ <span data-t="watch">مشاهدة</span></button><button class="btn btn-secondary" id="detailSave">＋ قائمتي</button><button class="btn btn-secondary" id="detailShare" aria-label="مشاركة">↗ <span data-t="share">مشاركة</span></button></div>
 <div class="detail-lock-note" id="detailLockNote" hidden>🔒 <span data-t="loginToWatch">سجّل الدخول لمشاهدة هذا المحتوى</span></div>
 <section class="episodes-area" id="detailSeasons" hidden></section>
-<div class="rating-area"><div><strong data-t="rateThis">قيّم هذا العمل</strong><span id="ratingAverage">—</span></div><div class="rating-buttons" id="ratingButtons"></div></div>
-<section class="comments-area"><h3 data-t="comments">التعليقات</h3><form id="commentForm"><textarea id="commentText" maxlength="1500" placeholder="شارك رأيك باحترام..."></textarea><button class="btn btn-primary" type="submit" data-t="sendComment">إرسال التعليق</button></form><div id="commentList" class="comment-list"></div></section>
+<div class="rating-area"><div><strong data-t="rateThis">قيّم هذا العمل</strong><span id="ratingAverage">—</span><small id="ratingSub"></small></div><div class="star-rating" id="ratingButtons"></div></div>
+<section class="comments-area"><h3 id="commentsLabel" data-t="seriesComments">تعليقات العمل</h3><form id="commentForm"><textarea id="commentText" maxlength="1500" placeholder="شارك رأيك باحترام..."></textarea><button class="btn btn-primary" type="submit" data-t="sendComment">إرسال التعليق</button></form><div id="commentList" class="comment-list"></div></section>
 <section class="related-area" id="detailRelated" hidden><h3 data-t="related">قد يعجبك أيضاً</h3><div class="poster-row" id="relatedCards"></div></section>
 </div></article></div>
 
-<div class="modal player-modal" id="playerModal" aria-hidden="true"><div class="modal-scrim" data-close></div><div class="player-dialog"><button class="close-btn" data-close>×</button><div id="playerMount"></div><div class="player-bar"><span id="playerTitle"></span><button class="btn btn-secondary" id="nextEpisodeBtn" hidden data-t="nextEpisode">الحلقة التالية ⏭</button></div><div class="player-note" id="playerNote">شاهد المحتوى الذي تملك حق عرضه أو المقطع الرسمي.</div></div></div>
+<div class="modal player-modal" id="playerModal" aria-hidden="true"><div class="modal-scrim" data-close></div><div class="player-dialog"><button class="close-btn" data-close>×</button><div id="playerMount"></div><div class="player-bar"><span id="playerTitle"></span></div><div class="player-note" id="playerNote">شاهد المحتوى الذي تملك حق عرضه أو المقطع الرسمي.</div></div></div>
 
-<div class="modal auth-modal" id="authModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="auth-dialog"><button class="close-btn" data-close>×</button><div class="auth-logo"><span class="brand-mark">ز</span><b>زَمَن <small>ZMN</small></b></div><div class="auth-hint" id="authHint" hidden></div><div class="auth-tabs"><button class="selected" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="register">إنشاء حساب</button><button data-auth-tab="recover">استعادة كلمة المرور</button></div><form id="loginForm" class="auth-form"><label>البريد أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required minlength="10"></label><button class="btn btn-primary" type="submit">دخول إلى زَمَن</button></form><form id="registerForm" class="auth-form" hidden><label>اسم المستخدم<input name="username" autocomplete="username" required minlength="3" maxlength="24"></label><label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="new-password" required minlength="10"></label><button class="btn btn-primary" type="submit">إنشاء حساب</button></form><form id="recoverForm" class="auth-form" hidden><label>البريد الإلكتروني أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><p class="auth-foot">سيتم إنشاء رابط استعادة صالح لمدة 24 ساعة، ويمكن للإدارة إرساله إليك.</p><button class="btn btn-primary" type="submit">طلب رابط الاستعادة</button></form><p class="auth-foot">بإنشاء حساب، أنت توافق على استخدام المنصة وفق القواعد وسياسة الخصوصية.</p></section></div>
+<div class="modal auth-modal" id="authModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="auth-dialog"><button class="close-btn" data-close>×</button><div class="auth-logo"><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><b>زَمَن <small>ZMN</small></b></div><div class="auth-hint" id="authHint" hidden></div><div class="auth-tabs"><button class="selected" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="register">إنشاء حساب</button><button data-auth-tab="recover">استعادة كلمة المرور</button></div><form id="loginForm" class="auth-form"><label>البريد أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required minlength="10"></label><button class="btn btn-primary" type="submit">دخول إلى زَمَن</button></form><form id="registerForm" class="auth-form" hidden><label>اسم المستخدم<input name="username" autocomplete="username" required minlength="3" maxlength="24"></label><label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="new-password" required minlength="10"></label><button class="btn btn-primary" type="submit">إنشاء حساب</button></form><form id="recoverForm" class="auth-form" hidden><label>البريد الإلكتروني أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><p class="auth-foot">سيتم إنشاء رابط استعادة صالح لمدة 24 ساعة، ويمكن لمدير المنصة إرساله إليك.</p><button class="btn btn-primary" type="submit">طلب رابط الاستعادة</button></form><p class="auth-foot">بإنشاء حساب، أنت توافق على استخدام المنصة وفق القواعد وسياسة الخصوصية.</p></section></div>
 
-<div class="modal auth-modal" id="resetModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="auth-dialog"><button class="close-btn" data-close>×</button><div class="auth-logo"><span class="brand-mark">ز</span><b>زَمَن <small>ZMN</small></b></div><h2>تعيين كلمة مرور جديدة</h2><form id="resetForm" class="auth-form"><label>كلمة المرور الجديدة<input name="password" type="password" autocomplete="new-password" required minlength="10"></label><label>تأكيد كلمة المرور<input name="confirm" type="password" autocomplete="new-password" required minlength="10"></label><button class="btn btn-primary" type="submit">حفظ كلمة المرور</button></form></section></div>
+<div class="modal auth-modal" id="resetModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="auth-dialog"><button class="close-btn" data-close>×</button><div class="auth-logo"><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><b>زَمَن <small>ZMN</small></b></div><h2>تعيين كلمة مرور جديدة</h2><form id="resetForm" class="auth-form"><label>رمز الاستعادة<input name="code" id="resetCode" autocomplete="one-time-code" placeholder="الصق الرمز أو افتح رابط الاستعادة" required></label><small class="token-note" id="resetTokenNote"></small><label>كلمة المرور الجديدة<input name="password" type="password" autocomplete="new-password" required minlength="10"></label><label>تأكيد كلمة المرور<input name="confirm" type="password" autocomplete="new-password" required minlength="10"></label><button class="btn btn-primary" type="submit">حفظ كلمة المرور</button></form></section></div>
 
-<div class="modal profile-modal" id="profileModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="profile-dialog"><button class="close-btn" data-close>×</button><div class="profile-head"><div class="profile-avatar" id="profileAvatar">ز</div><div><h2 id="profileName">حسابي</h2><p id="profileEmail"></p></div></div><div class="profile-stats" id="profileStats"></div><div class="profile-tabs"><button class="active" data-profile-tab="history" data-t="profileHistoryTab">سجل المشاهدة</button><button data-profile-tab="watchlist" data-t="navList">قائمتي</button><button data-profile-tab="ratings">تقييماتي</button><button data-profile-tab="comments">تعليقاتي</button></div><div id="profileList" class="profile-history"></div><div class="profile-actions"><button class="btn btn-secondary" id="logoutBtn" data-t="logout">تسجيل الخروج</button></div></section></div>
+<div class="modal profile-modal" id="profileModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="profile-dialog"><button class="close-btn" data-close>×</button><div class="profile-head"><div class="profile-avatar" id="profileAvatar">ز</div><div><h2 id="profileName">حسابي</h2><p id="profileEmail"></p></div></div><div class="profile-stats" id="profileStats"></div><div class="profile-tabs" role="tablist"><button class="active" data-profile-tab="history"><span class="pt-icon">◷</span><span data-t="profileHistoryTab">سجل المشاهدة</span></button><button data-profile-tab="watchlist"><span class="pt-icon">☰</span><span data-t="navList">قائمتي</span></button><button data-profile-tab="ratings"><span class="pt-icon">★</span><span>تقييماتي</span></button><button data-profile-tab="comments"><span class="pt-icon">✎</span><span>تعليقاتي</span></button></div><div id="profileList" class="profile-history"></div><div class="profile-actions"><button class="btn btn-secondary" id="logoutBtn" data-t="logout">تسجيل الخروج</button></div></section></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div><script src="/app.js" defer></script>
 </body></html>

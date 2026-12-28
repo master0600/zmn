@@ -38,4 +38,14 @@ export async function currentUser(request, env) {
 export async function requireUser(request, env) { const user = await currentUser(request, env); return user ? { user } : { response: fail('تسجيل الدخول مطلوب', 401) }; }
 export function isAdmin(request, env) { return Boolean(env.ADMIN_KEY && request.headers.get('x-admin-key') === env.ADMIN_KEY); }
 export function requireAdmin(request, env) { return isAdmin(request, env) ? null : fail('غير مصرح', 401); }
-export const publicContent = `SELECT c.*, COALESCE((SELECT ROUND(AVG(score),1) FROM ratings r WHERE r.content_id=c.id),0) AS average_rating, (SELECT COUNT(*) FROM ratings r WHERE r.content_id=c.id) AS ratings_count, (SELECT COUNT(*) FROM comments cm WHERE cm.content_id=c.id AND cm.status='visible') AS comments_count FROM content c`;
+export const publicContent = `SELECT c.*,
+  CASE WHEN c.type IN ('series','anime') THEN
+    COALESCE((SELECT ROUND(AVG(er.score),1) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
+             (SELECT ROUND(AVG(score),1) FROM ratings r WHERE r.content_id=c.id), 0)
+  ELSE COALESCE((SELECT ROUND(AVG(score),1) FROM ratings r WHERE r.content_id=c.id),0) END AS average_rating,
+  CASE WHEN c.type IN ('series','anime') THEN
+    COALESCE((SELECT COUNT(*) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
+             (SELECT COUNT(*) FROM ratings r WHERE r.content_id=c.id), 0)
+  ELSE (SELECT COUNT(*) FROM ratings r WHERE r.content_id=c.id) END AS ratings_count,
+  (SELECT COUNT(*) FROM comments cm WHERE cm.content_id=c.id AND (cm.episode_id IS NULL OR cm.episode_id='') AND cm.status='visible') AS comments_count
+  FROM content c`;

@@ -1,0 +1,9 @@
+import { json } from './_shared.js';
+
+const KEYS = ['tiktok', 'youtube', 'telegram'];
+
+export async function onRequestGet({ env }) {
+  const r = await env.DB.prepare('SELECT key,value FROM site_settings').all();
+  const map = Object.fromEntries((r.results || []).map(x => [x.key, x.value]));
+  return json(Object.fromEntries(KEYS.map(k => [k, map[k] || ''])));
+}

@@ -25,6 +25,8 @@ export async function onRequestGet({ request, env }) {
   if (types.length) {
     where += ` AND c.type IN (${types.map(() => '?').join(',')})`;
     args.push(...types);
+  } else {
+    where += ` AND c.type<>'trailer'`;
   }
   if (genre) { where += ' AND c.genre LIKE ?'; args.push(`%${genre}%`); }
   if (year >= 1888 && year <= 2100) { where += ' AND c.year=?'; args.push(year); }

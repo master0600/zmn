@@ -20,6 +20,6 @@ export async function onRequestGet({ request, params, env }) {
       };
     }));
   }
-  const related = ((await env.DB.prepare(`${publicContent} WHERE c.status='published' AND c.id<>? ORDER BY (CASE WHEN c.type=? THEN 1 ELSE 0 END) DESC, c.created_at DESC LIMIT 8`).bind(item.id, item.type).all()).results || []).map(({ video_url, ...rest }) => rest);
+  const related = ((await env.DB.prepare(`${publicContent} WHERE c.status='published' AND c.type<>'trailer' AND c.id<>? ORDER BY (CASE WHEN c.type=? THEN 1 ELSE 0 END) DESC, c.created_at DESC LIMIT 8`).bind(item.id, item.type).all()).results || []).map(({ video_url, ...rest }) => rest);
   return json({ item: safe, seasons, related, canWatch: Boolean(user) });
 }

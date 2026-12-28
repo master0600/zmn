@@ -3,7 +3,7 @@ import { json, fail, requireAdmin } from '../_shared.js';
 export async function onRequestGet({ request, env }) {
   const denied = requireAdmin(request, env);
   if (denied) return denied;
-  const r = await env.DB.prepare('SELECT cm.id,cm.body,cm.status,cm.created_at,u.username,c.title,c.id content_id FROM comments cm JOIN users u ON u.id=cm.user_id JOIN content c ON c.id=cm.content_id ORDER BY cm.created_at DESC LIMIT 500').all();
+  const r = await env.DB.prepare('SELECT cm.id,cm.body,cm.status,cm.created_at,cm.episode_id,u.username,c.title,c.id content_id,e.episode_number,e.title AS episode_title FROM comments cm JOIN users u ON u.id=cm.user_id JOIN content c ON c.id=cm.content_id LEFT JOIN episodes e ON e.id=cm.episode_id ORDER BY cm.created_at DESC LIMIT 500').all();
   return json({ items: r.results || [] });
 }
 
