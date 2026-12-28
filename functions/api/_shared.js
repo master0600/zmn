@@ -11,16 +11,19 @@ export const randomToken = (n = 32) => {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 };
+export const PBKDF2_ITERATIONS = 10000;
 export async function passwordHash(password, salt = randomToken(16)) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 210000, hash: 'SHA-256' }, key, 256);
-  return `pbkdf2$210000$${salt}$${btoa(String.fromCharCode(...new Uint8Array(bits)))}`;
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, key, 256);
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${btoa(String.fromCharCode(...new Uint8Array(bits)))}`;
 }
 export async function verifyPassword(password, stored) {
   const [scheme, iterations, salt, expected] = String(stored || '').split('$');
   if (scheme !== 'pbkdf2' || !salt || !expected) return false;
+  const n = Number(iterations);
+  if (!Number.isInteger(n) || n < 1000 || n > 500000) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: Number(iterations), hash: 'SHA-256' }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: n, hash: 'SHA-256' }, key, 256);
   const actual = btoa(String.fromCharCode(...new Uint8Array(bits)));
   return actual === expected;
 }
