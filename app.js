@@ -42,6 +42,7 @@ async function api(path,opts={}){
 function openModal(el){el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeModal(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').innerHTML='';}
+function openReportModal(){const f=$('#reportForm'),episode=currentRoute.view==='episode'?state.episodeData:null,content=episode?.content||( $('#detailsModal').classList.contains('open')?state.active:null);f.reset();f.elements.content_id.value=content?.id||'';f.elements.episode_id.value=episode?.episode.id||'';f.elements.page_path.value=location.pathname;openModal($('#reportModal'))}
 
 /* ---------- Initial load ---------- */
 async function init(){
@@ -543,8 +544,8 @@ function mountPlayer(mount,url,title,cid){
   if(!url){mount.innerHTML=`<div class="player-empty">${state.lang==='ar'?'لا يوجد رابط فيديو لهذا المحتوى بعد.':'No video available yet.'}</div>`;return;}
   const isEmbed=!/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(url);
   mount.innerHTML=isEmbed
-    ?`<iframe src="${esc(url)}" title="${esc(title||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`
-    :`<video src="${esc(url)}" controls autoplay playsinline></video>`;
+    ?`<iframe class="episode-embed-iframe" src="${esc(url)}" title="${esc(title||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`
+    :`<video class="episode-video" src="${esc(url)}" controls autoplay playsinline></video>`;
   if(cid){
     api('/api/views',{method:'POST',body:{content_id:cid,visitor_id:state.visitor}}).catch(()=>{});
     const vid=mount.querySelector('video');
@@ -586,6 +587,7 @@ function playTitle(cid){
 function bindUI(){
   document.addEventListener('click',e=>{
     const close=e.target.closest('[data-close]');if(close){closeAll();return;}
+    const reportButton=e.target.closest('[data-report-issue]');if(reportButton){openReportModal();return;}
     const link=e.target.closest('a[data-link]');if(link){e.preventDefault();go(link.getAttribute('href'));return;}
     const saveBtn=e.target.closest('[data-save]');if(saveBtn){e.stopPropagation();toggleSave(saveBtn.dataset.save);return;}
     const react=e.target.closest('[data-react]');if(react){e.stopPropagation();reactToComment(react);return;}
@@ -666,6 +668,12 @@ function bindUI(){
     if(password!==confirm){toast('كلمتا المرور غير متطابقتين');return;}
     try{await api('/api/auth/recovery?token='+encodeURIComponent(token),{method:'PUT',body:{password}});toast('تم تحديث كلمة المرور، سجّل الدخول الآن');closeAll();history.replaceState({},'',location.pathname);requireLogin();}
     catch(err){toast(err.message);}
+  });
+  $('#reportForm').addEventListener('submit',async e=>{
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{const d=await api('/api/reports',{method:'POST',body:Object.fromEntries(new FormData(form).entries())});form.reset();closeModal($('#reportModal'));toast(d.message||'تم إرسال البلاغ');}
+    catch(err){toast(err.message);}
+    finally{button.disabled=false;}
   });
   $('#commentForm').addEventListener('submit',async e=>{
     e.preventDefault();if(!requireLogin(()=>$('#commentForm').requestSubmit()))return;

@@ -11,7 +11,10 @@ export async function onRequestPost({ request, env }) {
     const user = await env.DB.prepare('SELECT id, username, email FROM users WHERE email=? COLLATE NOCASE OR username=? COLLATE NOCASE').bind(identifier, identifier).first();
     if (!user) return json({ ok: true, message: 'إذا كان الحساب موجوداً، سيتم إرسال رابط الاستعادة' });
     const token = randomToken(), expires = Math.floor(Date.now() / 1000) + 60 * 60 * 24;
-    await env.DB.prepare('INSERT INTO password_resets(code_hash,token,user_id,expires_at) VALUES(?,?,?,?)').bind(await hash(token), token, user.id, expires).run();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM password_resets WHERE user_id=?').bind(user.id),
+      env.DB.prepare('INSERT INTO password_resets(code_hash,token,user_id,expires_at) VALUES(?,?,?,?)').bind(await hash(token), token, user.id, expires)
+    ]);
     return json({ ok: true, message: 'إذا كان الحساب موجوداً، سيتم إرسال رابط الاستعادة' });
   } catch (error) {
     console.error('Password recovery request failed:', error);

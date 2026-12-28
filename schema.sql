@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS reports (
  id TEXT PRIMARY KEY, user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
  comment_id TEXT REFERENCES comments(id) ON DELETE CASCADE,
  content_id TEXT REFERENCES content(id) ON DELETE CASCADE,
+ episode_id TEXT REFERENCES episodes(id) ON DELETE SET NULL,
+ issue_type TEXT NOT NULL DEFAULT 'other', reporter_hash TEXT NOT NULL DEFAULT '', page_path TEXT NOT NULL DEFAULT '',
  reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS ip_bans (
@@ -120,3 +122,5 @@ CREATE INDEX IF NOT EXISTS site_visits_started_idx ON site_visits(started_at);
 CREATE INDEX IF NOT EXISTS site_visits_page_idx ON site_visits(page_path,started_at);
 CREATE INDEX IF NOT EXISTS site_visits_visitor_idx ON site_visits(visitor_hash,started_at);
 CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS reports_status_created_idx ON reports(status,created_at);
+CREATE INDEX IF NOT EXISTS reports_reporter_created_idx ON reports(reporter_hash,created_at);
