@@ -19,10 +19,33 @@ export async function onRequestPost({ request, env }) {
   if (downloadUrl && !/^https:\/\//i.test(downloadUrl)) return fail('يجب أن يبدأ رابط التحميل بـ HTTPS');
   const s = await env.DB.prepare('SELECT id FROM seasons WHERE id=?').bind(sid).first();
   if (!s) return fail('الموسم غير موجود', 404);
+  const episodeId = id();
   try {
-    await env.DB.prepare('INSERT INTO episodes(id,season_id,episode_number,title,description,duration,video_url,download_url,video_kind) VALUES(?,?,?,?,?,?,?,?,?)').bind(id(), sid, n, title, clean(d.description, 2000), clean(d.duration, 30), url, downloadUrl, ['licensed', 'trailer', 'external'].includes(d.video_kind) ? d.video_kind : 'licensed').run();
+    await env.DB.prepare('INSERT INTO episodes(id,season_id,episode_number,title,description,duration,video_url,download_url,video_kind) VALUES(?,?,?,?,?,?,?,?,?)').bind(episodeId, sid, n, title, clean(d.description, 2000), clean(d.duration, 30), url, downloadUrl, ['licensed', 'trailer', 'external'].includes(d.video_kind) ? d.video_kind : 'licensed').run();
   } catch { return fail('توجد حلقة بنفس الرقم في هذا الموسم', 409); }
-  return json({ ok: true });
+  return json({ ok: true, id: episodeId });
+}
+
+export async function onRequestPatch({ request, env }) {
+  const denied = requireAdmin(request, env);
+  if (denied) return denied;
+  let d;
+  try { d = await request.json(); } catch { return fail('بيانات الطلب غير صالحة'); }
+  const episodeId = clean(d.id, 80), sid = clean(d.season_id, 80), n = Number(d.episode_number), title = clean(d.title, 180), url = clean(d.video_url, 2000), downloadUrl = clean(d.download_url, 2000);
+  if (!episodeId || !Number.isInteger(n) || n < 1 || n > 1000) return fail('رقم الحلقة غير صالح');
+  if (!title) return fail('عنوان الحلقة مطلوب');
+  if (url && !/^https:\/\//i.test(url)) return fail('يجب أن يبدأ رابط المشاهدة بـ HTTPS');
+  if (downloadUrl && !/^https:\/\//i.test(downloadUrl)) return fail('يجب أن يبدأ رابط التحميل بـ HTTPS');
+  const [episode, season] = await Promise.all([
+    env.DB.prepare('SELECT id FROM episodes WHERE id=?').bind(episodeId).first(),
+    env.DB.prepare('SELECT id FROM seasons WHERE id=?').bind(sid).first()
+  ]);
+  if (!episode) return fail('الحلقة غير موجودة', 404);
+  if (!season) return fail('الموسم غير موجود', 404);
+  try {
+    await env.DB.prepare('UPDATE episodes SET season_id=?,episode_number=?,title=?,description=?,duration=?,video_url=?,download_url=?,video_kind=? WHERE id=?').bind(sid, n, title, clean(d.description, 2000), clean(d.duration, 30), url, downloadUrl, ['licensed', 'trailer', 'external'].includes(d.video_kind) ? d.video_kind : 'licensed', episodeId).run();
+  } catch { return fail('توجد حلقة بنفس الرقم في هذا الموسم', 409); }
+  return json({ ok: true, id: episodeId });
 }
 
 export async function onRequestDelete({ request, env }) {

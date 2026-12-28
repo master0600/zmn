@@ -22,3 +22,31 @@ export async function onRequestPost({ request, env }) {
   } catch { return fail('يوجد موسم بنفس الرقم لهذا العمل', 409); }
   return json({ ok: true, id: seasonId, season_number: n });
 }
+
+export async function onRequestPatch({ request, env }) {
+  const denied = requireAdmin(request, env);
+  if (denied) return denied;
+  let d;
+  try { d = await request.json(); } catch { return fail('بيانات الطلب غير صالحة'); }
+  const seasonId = clean(d.id, 80), n = Number(d.season_number), title = clean(d.title, 180);
+  if (!seasonId || !Number.isInteger(n) || n < 1 || n > 100) return fail('رقم الموسم غير صالح');
+  const current = await env.DB.prepare('SELECT id FROM seasons WHERE id=?').bind(seasonId).first();
+  if (!current) return fail('الموسم غير موجود', 404);
+  try {
+    await env.DB.prepare('UPDATE seasons SET season_number=?,title=? WHERE id=?').bind(n, title, seasonId).run();
+  } catch { return fail('يوجد موسم بنفس الرقم لهذا العمل', 409); }
+  return json({ ok: true, id: seasonId, season_number: n });
+}
+
+export async function onRequestDelete({ request, env }) {
+  const denied = requireAdmin(request, env);
+  if (denied) return denied;
+  let d;
+  try { d = await request.json(); } catch { return fail('بيانات الطلب غير صالحة'); }
+  const seasonId = clean(d.id, 80);
+  const current = await env.DB.prepare('SELECT id FROM seasons WHERE id=?').bind(seasonId).first();
+  if (!current) return fail('الموسم غير موجود', 404);
+  const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM episodes WHERE season_id=?').bind(seasonId).first();
+  await env.DB.prepare('DELETE FROM seasons WHERE id=?').bind(seasonId).run();
+  return json({ ok: true, deleted_episodes: Number(count?.total || 0) });
+}
