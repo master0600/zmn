@@ -1,6 +1,7 @@
-import { json, fail, clean, requireUser } from '../_shared.js';
+import { json, fail, clean, requireUser, settingEnabled } from '../_shared.js';
 
 export async function onRequestPost({ request, env }) {
+  if (!await settingEnabled(env, 'allow_comments')) return fail('التعليقات مغلقة حالياً من الإدارة', 403);
   const a = await requireUser(request, env);
   if (a.response) return a.response;
   let d;

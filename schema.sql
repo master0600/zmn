@@ -94,6 +94,15 @@ CREATE TABLE IF NOT EXISTS reports (
  content_id TEXT REFERENCES content(id) ON DELETE CASCADE,
  reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS ip_bans (
+ ip_hash TEXT PRIMARY KEY, reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS site_categories (
+ id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ip_bans_created_idx ON ip_bans(created_at);
+CREATE INDEX IF NOT EXISTS site_categories_name_idx ON site_categories(name COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS content_type_idx ON content(type,status);
 CREATE INDEX IF NOT EXISTS content_featured_idx ON content(featured,status);
 CREATE INDEX IF NOT EXISTS comments_content_idx ON comments(content_id,status,created_at);

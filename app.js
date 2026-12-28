@@ -6,7 +6,7 @@ const state={
   history:[],watchlist:[],ratings:{},activity:null,heroIndex:0,heroItems:[],
   browseOffset:0,browseTotal:0,pendingAction:null,seasons:[],currentSeason:null,
   currentEpisode:null,commentCache:{},ratingCache:{},detailData:null,
-  episodeData:null,currentEpisodeId:null,social:{},activeProfileTab:'history',
+  episodeData:null,currentEpisodeId:null,social:{},customCategories:[],activeProfileTab:'history',
   seriesRatingCache:{}
 };
 localStorage.setItem('zmn_visitor',state.visitor);
@@ -47,7 +47,7 @@ function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').inne
 async function init(){
   applyLang();
   bindUI();
-  await Promise.allSettled([loadCatalog(),loadSession(),loadSocial()]);
+  await Promise.allSettled([loadCatalog(),loadSession(),loadSocial(),loadCustomCategories()]);
   renderAll();
   route();
   const resetToken=new URL(location.href).searchParams.get('reset')||'';
@@ -60,6 +60,7 @@ async function loadCatalog(){
   state.heroItems=state.items.filter(x=>x.featured&&x.backdrop).slice(0,5);
   if(!state.heroItems.length)state.heroItems=state.items.filter(x=>x.backdrop).slice(0,5);
   if(!state.heroItems.length)state.heroItems=state.items.slice(0,5);
+  updateGenreOptions();
 }
 async function loadSession(){
   try{const d=await api('/api/auth/me');state.user=d.user||null;}
@@ -82,6 +83,20 @@ async function loadSocial(){
   try{state.social=await api('/api/settings');}catch{state.social={};}
   renderSocial();
 }
+async function loadCustomCategories(){
+  try{state.customCategories=(await api('/api/categories')).items||[];}catch{state.customCategories=[];}
+  updateGenreOptions();
+}
+function updateGenreOptions(){
+  const select=$('#genreSelect');
+  if(select){
+    const used=[...new Set([...state.customCategories.map(x=>x.name),...state.items.flatMap(x=>String(x.genre||'').split(',').map(g=>g.trim()).filter(Boolean))])];
+    const selected=select.value;
+    select.innerHTML=`<option value="" data-t="filterAllGenres">${esc(t('filterAllGenres'))}</option>`+used.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+    if(used.includes(selected))select.value=selected;
+  }
+  renderGenres();
+}
 const SOCIAL_META={tiktok:{icon:'♪',label:'تيك توك'},youtube:{icon:'▶',label:'يوتيوب'},telegram:{icon:'✈',label:'تيليجرام'}};
 function renderSocial(){
   const el=$('#socialLinks');if(!el)return;
@@ -99,6 +114,8 @@ function applySiteSettings(){
     const el=$(`[data-site-section="${name}"]`);if(el)el.hidden=s[`show_${name}`]==='0';
   }
   $('#continueShelf').hidden=!state.history.length||s.show_continue==='0';
+  for(const id of ['#commentForm','#episodeCommentForm']){const form=$(id);if(form)form.hidden=s.allow_comments==='0';}
+  for(const id of ['#ratingButtons','#episodeStars']){const stars=$(id);if(stars)stars.hidden=s.allow_ratings==='0';}
 }
 function updateGuestBanner(){const el=$('#guestBanner');if(el)el.hidden=Boolean(state.user);}
 
@@ -173,7 +190,8 @@ function updateSaveUI(){
 }
 function renderGenres(){
   const el=$('#genres');if(!el)return;
-  const all=[...new Set(state.items.flatMap(x=>String(x.genre||'').split(',').map(s=>s.trim()).filter(Boolean)))].slice(0,10);
+  const names=[...state.customCategories.map(x=>x.name),...state.items.flatMap(x=>String(x.genre||'').split(',').map(s=>s.trim()).filter(Boolean))];
+  const seen=new Set(),all=names.filter(name=>{const key=name.toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,20);
   el.innerHTML=all.map(g=>`<button data-genre="${esc(g)}">${esc(g)} <b>↗</b></button>`).join('');
 }
 function renderHero(){
@@ -406,7 +424,8 @@ async function renderRating(){
   const r=state.ratingCache[cid];
   const isSeries=state.active?.type==='series'||state.active?.type==='anime';
   $('#ratingAverage').innerHTML=`<b>${starText(r.average)}</b><small>${r.count||0} ${state.lang==='ar'?'تقييم':'ratings'}</small>`;
-  $('#ratingSub').textContent=isSeries?t('seriesRatingHint'):'';
+  $('#ratingSub').textContent=state.social?.allow_ratings==='0'?'التقييم مغلق من الإدارة':isSeries?t('seriesRatingHint'):'';
+  $('#ratingButtons').hidden=state.social?.allow_ratings==='0';
   $('#ratingButtons').innerHTML=starsHTML(r.my_score||state.ratings[cid]||0,'series');
   bindStarHover($('#ratingButtons'));
 }
@@ -472,10 +491,11 @@ function renderEpisodeRating(){
   const r=d.rating||{};
   const my=state.ratings['ep:'+d.episode.id]||r.my_score||0;
   $('#episodeRatingAverage').innerHTML=`<b>${starText(r.average)}</b><small>${r.count||0} ${state.lang==='ar'?'تقييم':'ratings'}</small>`;
+  $('#episodeStars').hidden=state.social?.allow_ratings==='0';
   $('#episodeStars').innerHTML=starsHTML(my,'episode');
   bindStarHover($('#episodeStars'));
   const sa=state.seriesRatingCache[d.content.id]?.average||0;
-  $('#episodeRatingHint').textContent=my?`${t('ratingOf')}: ${avg5(my)} / 5${sa?` · ${t('seriesAverage')}: ${avg5(sa)} / 5`:''}`:t('ratingHint');
+  $('#episodeRatingHint').textContent=state.social?.allow_ratings==='0'?'التقييم مغلق من الإدارة':my?`${t('ratingOf')}: ${avg5(my)} / 5${sa?` · ${t('seriesAverage')}: ${avg5(sa)} / 5`:''}`:t('ratingHint');
 }
 function renderEpisodeComments(){
   const d=state.episodeData;if(!d)return;

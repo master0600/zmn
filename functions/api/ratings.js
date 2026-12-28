@@ -1,4 +1,4 @@
-import { json, fail, clean, currentUser, requireUser } from './_shared.js';
+import { json, fail, clean, currentUser, requireUser, settingEnabled } from './_shared.js';
 
 async function seriesAverage(env, cid, userId) {
   const item = await env.DB.prepare('SELECT id,type FROM content WHERE id=?').bind(cid).first();
@@ -28,6 +28,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!await settingEnabled(env, 'allow_ratings')) return fail('التقييمات مغلقة حالياً من الإدارة', 403);
   const a = await requireUser(request, env);
   if (a.response) return a.response;
   let d;

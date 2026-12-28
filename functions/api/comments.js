@@ -1,4 +1,4 @@
-import { json, fail, id, clean, currentUser, requireUser } from './_shared.js';
+import { json, fail, id, clean, currentUser, requireUser, settingEnabled } from './_shared.js';
 import { commentsFor } from './_comments.js';
 
 export async function onRequestGet({ request, env }) {
@@ -12,6 +12,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!await settingEnabled(env, 'allow_comments')) return fail('التعليقات مغلقة حالياً من الإدارة', 403);
   const a = await requireUser(request, env);
   if (a.response) return a.response;
   let d;

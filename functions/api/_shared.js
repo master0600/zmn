@@ -36,6 +36,7 @@ export async function currentUser(request, env) {
   return row || null;
 }
 export async function requireUser(request, env) { const user = await currentUser(request, env); return user ? { user } : { response: fail('تسجيل الدخول مطلوب', 401) }; }
+export async function settingEnabled(env, key) { const row = await env.DB.prepare('SELECT value FROM site_settings WHERE key=?').bind(key).first(); return row?.value !== '0'; }
 export function isAdmin(request, env) { return Boolean(env.ADMIN_KEY && request.headers.get('x-admin-key') === env.ADMIN_KEY); }
 export function requireAdmin(request, env) { return isAdmin(request, env) ? null : fail('غير مصرح', 401); }
 export const publicContent = `SELECT c.*,
