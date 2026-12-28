@@ -438,7 +438,7 @@ function renderSeasons(){
   if(!state.currentSeason||!state.seasons.some(s=>s.id===state.currentSeason))state.currentSeason=state.seasons[0].id;
   const season=state.seasons.find(s=>s.id===state.currentSeason);
   el.innerHTML=`<div class="season-head"><h3>${t('episodes')}</h3><div class="season-tabs">${state.seasons.map(s=>`<button class="${s.id===state.currentSeason?'active':''}" data-season="${esc(s.id)}">${t('season')} ${s.season_number}</button>`).join('')}</div></div>
-  <div class="episode-list">${(season.episodes||[]).map(ep=>`<button class="episode-row" data-episode="${esc(ep.id)}"><span class="ep-num">${String(ep.episode_number).padStart(2,'0')}</span><span class="ep-info"><b>${esc(ep.title)}</b>${ep.description?`<small>${esc(ep.description)}</small>`:''}</span><span class="ep-dur">${esc(ep.duration||'')}</span><span class="ep-play">▶</span></button>`).join('')||`<p class="empty-state">${t('empty')}</p>`}</div>`;
+  <div class="episode-list">${(season.episodes||[]).map(ep=>`<button class="episode-row" data-episode="${esc(ep.id)}"><span class="ep-num">${String(ep.episode_number).padStart(2,'0')}</span><span class="ep-info"><b>${esc(ep.title)}</b>${ep.description?`<small>${esc(ep.description)}</small>`:''}</span><span class="ep-dur">${esc(ep.duration||'')}</span><span class="ep-play">▶ ${esc(t('watch'))}</span></button>`).join('')||`<p class="empty-state">${t('empty')}</p>`}</div>`;
 }
 async function renderRating(){
   const cid=state.active?.id;if(!cid)return;
@@ -492,6 +492,7 @@ async function loadEpisode(epid){
     if(currentRoute.view!=='episode'||currentRoute.episodeId!==epid)return;
     state.episodeData=d;state.active=d.content;state.currentEpisodeId=epid;
     const ep=d.episode,content=d.content;
+    document.title=`${ep.title} — ${content.title} | زَمَن ZMN`;
     $('#episodeBackdrop').style.backgroundImage=content.backdrop||content.poster?`url("${esc(content.backdrop||content.poster)}")`:'none';
     $('#episodeCrumb').innerHTML=`<button type="button" data-open-title="${esc(content.id)}">${esc(content.title)}</button> <span>／</span> ${esc(ep.season_title||`${t('season')} ${ep.season_number}`)} <span>／</span> ${esc(t('episodes'))} ${ep.episode_number}`;
     $('#episodeHeading').textContent=`${t('episodes')} ${ep.episode_number}${ep.title?' — '+ep.title:''}`;
@@ -538,7 +539,7 @@ function mountPlayer(mount,url,title,cid){
   if(!url){mount.innerHTML=`<div class="player-empty">${state.lang==='ar'?'لا يوجد رابط فيديو لهذا المحتوى بعد.':'No video available yet.'}</div>`;return;}
   const isEmbed=!/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(url);
   mount.innerHTML=isEmbed
-    ?`<iframe src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`
+    ?`<iframe src="${esc(url)}" title="${esc(title||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`
     :`<video src="${esc(url)}" controls autoplay playsinline></video>`;
   if(cid){
     api('/api/views',{method:'POST',body:{content_id:cid,visitor_id:state.visitor}}).catch(()=>{});
