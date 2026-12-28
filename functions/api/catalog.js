@@ -1,12 +1,42 @@
 import { json, publicContent } from './_shared.js';
+
+const TYPES = ['movie', 'series', 'anime', 'trailer'];
+const SORTS = {
+  latest: 'c.featured DESC, c.created_at DESC, c.title ASC',
+  popular: 'c.views_count DESC, c.created_at DESC',
+  rating: 'average_rating DESC, ratings_count DESC, c.created_at DESC',
+  title: 'c.title COLLATE NOCASE ASC',
+  year: 'c.year DESC, c.title ASC'
+};
+
 export async function onRequestGet({ request, env }) {
-  if (!env.DB) return json({ items: [] });
-  const url = new URL(request.url), q = (url.searchParams.get('q') || '').trim().slice(0,80), type = url.searchParams.get('type'), genre = url.searchParams.get('genre');
-  let sql = `${publicContent} WHERE c.status='published'`, args=[];
-  if (type && ['movie','series','anime','trailer'].includes(type)) { sql += ' AND c.type=?'; args.push(type); }
-  if (genre) { sql += ' AND c.genre LIKE ?'; args.push(`%${genre.slice(0,40)}%`); }
-  if (q) { sql += ' AND (c.title LIKE ? OR c.title_en LIKE ? OR c.genre LIKE ?)'; args.push(`%${q}%`,`%${q}%`,`%${q}%`); }
-  sql += ' ORDER BY c.featured DESC, c.created_at DESC LIMIT 100';
-  const { results=[] } = await env.DB.prepare(sql).bind(...args).all();
-  return json({ items: results });
+  if (!env.DB) return json({ items: [], total: 0 });
+  const url = new URL(request.url);
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+  const types = (url.searchParams.get('type') || '').split(',').map(s => s.trim()).filter(t => TYPES.includes(t));
+  const genre = (url.searchParams.get('genre') || '').trim().slice(0, 40);
+  const year = Number(url.searchParams.get('year')) || 0;
+  const sort = SORTS[url.searchParams.get('sort')] ? url.searchParams.get('sort') : 'latest';
+  const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit')) || 60));
+  const offset = Math.max(0, Math.min(1000, Number(url.searchParams.get('offset')) || 0));
+
+  let where = `c.status='published'`;
+  const args = [];
+  if (types.length) {
+    where += ` AND c.type IN (${types.map(() => '?').join(',')})`;
+    args.push(...types);
+  }
+  if (genre) { where += ' AND c.genre LIKE ?'; args.push(`%${genre}%`); }
+  if (year >= 1888 && year <= 2100) { where += ' AND c.year=?'; args.push(year); }
+  if (q) {
+    where += ' AND (c.title LIKE ? OR c.title_en LIKE ? OR c.genre LIKE ? OR c.description LIKE ?)';
+    args.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+  }
+
+  const [rows, count] = await Promise.all([
+    env.DB.prepare(`${publicContent} WHERE ${where} ORDER BY ${SORTS[sort]} LIMIT ? OFFSET ?`).bind(...args, limit, offset).all(),
+    env.DB.prepare(`SELECT COUNT(*) AS total FROM content c WHERE ${where}`).bind(...args).first()
+  ]);
+  const items = (rows.results || []).map(({ video_url, ...rest }) => rest);
+  return json({ items, total: count?.total || 0, limit, offset });
 }
