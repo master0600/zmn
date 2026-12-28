@@ -36,7 +36,17 @@ export async function currentUser(request, env) {
   return row || null;
 }
 export async function requireUser(request, env) { const user = await currentUser(request, env); return user ? { user } : { response: fail('يجب تسجيل الدخول أولاً', 401) }; }
-export function isAdmin(request, env) { return Boolean(env.ADMIN_KEY && request.headers.get('x-admin-key') === env.ADMIN_KEY); }
+function adminKeyFromRequest(request) {
+  const encoded = request.headers.get('x-admin-key-utf8');
+  if (encoded === null) return request.headers.get('x-admin-key');
+  try {
+    const base64 = encoded.replaceAll('-', '+').replaceAll('_', '/');
+    const binary = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch { return null; }
+}
+export function isAdmin(request, env) { return Boolean(env.ADMIN_KEY && adminKeyFromRequest(request) === env.ADMIN_KEY); }
 export function requireAdmin(request, env) { return isAdmin(request, env) ? null : fail('غير مصرح', 401); }
 export const publicContent = `SELECT c.*,
   CASE WHEN c.type IN ('series','anime') THEN
