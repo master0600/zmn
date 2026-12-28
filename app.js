@@ -165,8 +165,9 @@ function parseRoute(){
   return {...ROUTES['/'],path:'/'};
 }
 function go(url){
-  if(location.pathname+location.search===url){route();return;}
-  history.pushState({},'',url);route();window.scrollTo({top:0,behavior:'smooth'});
+  const target=url.includes('?')?url:url+'?v=2';
+  if(location.pathname+location.search===target){route();return;}
+  history.pushState({},'',target);route();window.scrollTo({top:0,behavior:'smooth'});
 }
 function route(){
   closeAll();
@@ -175,8 +176,8 @@ function route(){
   home.hidden=currentRoute.view!=='home';
   browse.hidden=currentRoute.view!=='browse';
   $$('#mainNav a').forEach(a=>{
-    const active=(currentRoute.path==='/'&&a.dataset.nav==='home')||a.getAttribute('href')===currentRoute.path;
-    a.classList.toggle('active',active);
+    const href=new URL(a.getAttribute('href'),location.origin).pathname.replace(/\/+$/,'')||'/';
+    a.classList.toggle('active',href===currentRoute.path);
   });
   const pageTitle=currentRoute.view==='browse'?(currentRoute.genre||t(currentRoute.title||'browseAll')):'زَمَن | ZMN';
   document.title=pageTitle==='زَمَن | ZMN'?pageTitle:`${pageTitle} | زَمَن ZMN`;
@@ -324,8 +325,8 @@ function bindUI(){
     const heroDot=e.target.closest('[data-hero]');if(heroDot){state.heroIndex=Number(heroDot.dataset.hero);renderHero();return;}
     const genre=e.target.closest('[data-genre]');if(genre){go('/genre/'+encodeURIComponent(genre.dataset.genre));return;}
     const typeChip=e.target.closest('#typeChips button');if(typeChip){
-      const map={movie:'/movies',series:'/series',anime:'/anime',trailer:'/trailers','':'/browse'};
-      go(map[typeChip.dataset.type]||'/browse');return;
+      const map={movie:'/movies?v=2',series:'/series?v=2',anime:'/anime?v=2',trailer:'/trailers?v=2','':'/browse?v=2'};
+      go(map[typeChip.dataset.type]||'/browse?v=2');return;
     }
     const seasonBtn=e.target.closest('[data-season]');if(seasonBtn){state.currentSeason=seasonBtn.dataset.season;renderSeasons();return;}
     const epBtn=e.target.closest('[data-episode]');if(epBtn){state.currentEpisode=Number(epBtn.dataset.epIndex);const ep=state.seasons.find(s=>s.id===state.currentSeason)?.episodes?.[state.currentEpisode];if(ep){closeModal($('#detailsModal'));playVideo(ep.video_url,ep.video_kind,`${state.active?.title||''} — ${ep.title}`,ep.id);}return;}
@@ -366,7 +367,7 @@ function bindUI(){
     clearTimeout(searchTimer);
     searchTimer=setTimeout(()=>{
       const q=$('#searchInput').value.trim();
-      if(q&&currentRoute.view==='home'){go('/search?q='+encodeURIComponent(q));return;}
+      if(q&&currentRoute.view==='home'){go('/search?v=2&q='+encodeURIComponent(q));return;}
       if(currentRoute.view==='browse')fetchBrowse();
     },300);
   });
