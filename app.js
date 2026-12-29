@@ -271,11 +271,13 @@ function renderHero(){
   const item=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];
   if(item){
     const bg=item.backdrop||item.poster;
-    wrap.innerHTML=bg?`<img src="${esc(bg)}" alt="">`:'';
+    wrap.style.backgroundImage=bg?`url("${String(bg).replace(/["\\]/g,'')}")`:'';
+    wrap.innerHTML=bg?`<img class="hero-bg-img" src="${esc(bg)}" alt="">`:'';
     title.innerHTML=`<span class="hero-kicker">${esc(typeLabel(item.type))} · ${esc(item.year||'')}</span>${esc(item.title)}`;
     desc.textContent=item.description||t('intro');
     meta.innerHTML=`<span>${Number(item.average_rating)>0?'★ '+avg5(item.average_rating)+' / 5':esc(item.rating||'ZMN')}</span><span>${esc((item.genre||'ZMN').split(',')[0])}</span><span>${esc(item.duration||'')}</span>`;
   }else{
+    wrap.style.backgroundImage='';
     wrap.innerHTML='';
     title.innerHTML=state.lang==='ar'?'كل حكاية<br><em>تترك أثراً.</em>':'Every story<br><em>leaves a mark.</em>';
     desc.textContent=t('intro');
