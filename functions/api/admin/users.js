@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   let sessions = [];
   try {
     sessions = (await env.DB.prepare(`SELECT session_id,ip,user_id,username,browser,os,device_type,country,duration_seconds,visit_count,last_seen
-      FROM device_sessions WHERE ip<>'' OR ip IS NOT NULL ORDER BY last_seen DESC`).all()).results || [];
+      FROM device_sessions WHERE ip<>'' OR ip IS NOT NULL ORDER BY last_seen DESC LIMIT 3000`).all()).results || [];
   } catch (error) {
     console.error('device_sessions read failed:', error);
   }
