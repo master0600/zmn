@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = await request.json(); } catch { return fail('بيانات الطلب غير صالحة'); }
   const data = {
-    id: clean(d.id, 80) || id(),
+    id: d.create ? id() : (clean(d.id, 80) || id()),
     title: clean(d.title, 180),
     title_en: clean(d.title_en, 180),
     year: Math.max(1888, Math.min(2100, Number(d.year) || new Date().getFullYear())),
