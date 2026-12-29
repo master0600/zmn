@@ -128,12 +128,11 @@
 <script>
 (function(){
   if(location.pathname.indexOf('/admin')===0)return;
-  var home=(location.pathname==='/')||location.pathname.indexOf('/index')===0;
   var add=function(src,attrs){var s=document.createElement('script');
     if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});
     s.src=src;document.head.appendChild(s);};
-  // Popunder only on non-home pages
-  if(!home){
+  // Popunder only on episode/viewing pages, never on the homepage or general browsing
+  if(/^\/episode\//.test(location.pathname)){
     add('https://aarems.org/1/c2d3d75ffe9d1bfb96682bf696c73938',{ 'data-cfasync':'false' });
   }
   // Native banner
