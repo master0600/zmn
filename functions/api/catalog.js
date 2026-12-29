@@ -4,7 +4,7 @@ const TYPES = ['movie', 'series', 'anime', 'trailer'];
 const SORTS = {
   latest: 'c.featured DESC, c.created_at DESC, c.title ASC',
   popular: 'c.views_count DESC, c.created_at DESC',
-  rating: 'average_rating DESC, ratings_count DESC, c.created_at DESC',
+  rating: 'average_rating DESC, ratings_count DESC, c.views_count DESC, c.created_at DESC',
   title: 'c.title COLLATE NOCASE ASC',
   year: 'c.year DESC, c.title ASC'
 };

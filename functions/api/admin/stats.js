@@ -25,11 +25,14 @@ export async function onRequestGet({ request, env }) {
     optionalAnalytics(env.DB.prepare(`SELECT page_path,COUNT(*) visits,COALESCE(ROUND(AVG(duration_seconds)),0) avg_stay_seconds
       FROM site_visits WHERE started_at>=datetime('now','start of day')
       GROUP BY page_path ORDER BY visits DESC LIMIT 10`).all()),
-    env.DB.prepare(`SELECT c.id,c.title,ROUND(AVG(r.score),1) average_rating,COUNT(r.user_id) ratings_count
-      FROM content c JOIN ratings r ON r.content_id=c.id
-      WHERE c.type='movie' AND c.status='published'
-      GROUP BY c.id HAVING COUNT(r.user_id)>0
-      ORDER BY average_rating DESC,ratings_count DESC,c.title COLLATE NOCASE LIMIT 10`).all(),
+    env.DB.prepare(`SELECT c.id,c.title,c.type,
+      ROUND(COALESCE((SELECT AVG(er.score) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
+                     (SELECT AVG(r.score) FROM ratings r WHERE r.content_id=c.id)),0),1) average_rating,
+      MAX((SELECT COUNT(*) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
+          (SELECT COUNT(*) FROM ratings r WHERE r.content_id=c.id)) ratings_count
+      FROM content c WHERE c.status='published' AND c.type<>'trailer'
+      GROUP BY c.id HAVING ratings_count>0
+      ORDER BY average_rating DESC,ratings_count DESC,c.views_count DESC,c.title COLLATE NOCASE LIMIT 10`).all(),
     env.DB.prepare(`SELECT u.id,u.username,COUNT(*) score FROM users u
       JOIN (SELECT user_id FROM ratings UNION ALL SELECT user_id FROM episode_ratings) r ON r.user_id=u.id
       WHERE u.status='active' GROUP BY u.id ORDER BY score DESC,u.username COLLATE NOCASE LIMIT 10`).all(),
@@ -57,6 +60,7 @@ export async function onRequestGet({ request, env }) {
     },
     pages: pages?.results || [],
     top_rated_movies: topRatedMovies.results || [],
+    top_rated: topRatedMovies.results || [],
     user_rankings: {
       ratings: topRatings.results || [], views: topViews.results || [],
       comments: topComments.results || [], hours: topHours.results || []

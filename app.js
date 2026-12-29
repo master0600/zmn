@@ -7,13 +7,13 @@ const state={
   browseOffset:0,browseTotal:0,pendingAction:null,seasons:[],currentSeason:null,
   currentEpisode:null,commentCache:{},ratingCache:{},detailData:null,
   episodeData:null,currentEpisodeId:null,social:{},customCategories:[],activeProfileTab:'history',
-  seriesRatingCache:{}
+  seriesRatingCache:{},pendingDownload:'',gateVisited:'',sort:'latest',searchTimer:null
 };
 localStorage.setItem('zmn_visitor',state.visitor);
 
 const dict={
-  ar:{navHome:'الرئيسية',navMovies:'أفلام',navSeries:'مسلسلات',navAnime:'أنمي',navList:'قائمتي',heroEyebrow:'حكايات مختارة من زَمَن',discover:'اكتشف الآن',details:'التفاصيل',welcome:'مرحباً بك في عالم',intro:'من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.',continue:'تابع المشاهدة',trending:'الأكثر رواجاً',trendingSub:'الأعمال التي يتحدث عنها الجميع',series:'مسلسلات تستحق وقتك',seriesSub:'رحلات لا تنتهي بحلقة واحدة',animeTitle:'عالم آخر،<br><em>حكايات بلا حدود.</em>',animeSub:'اكتشف عوالم الأنمي المختارة في مكان واحد.',exploreAnime:'استكشف الأنمي ↗',anime:'أنمي مختار',animeSub2:'عوالم وشخصيات لا تُنسى',new:'وصل حديثاً',newSub:'أحدث الإضافات إلى مكتبة زَمَن',genresTitle:'اختر الحكاية التي تناسب مزاجك',categoriesSub:'مجموعات تجمع الأنمي والمسلسلات تحت رابط واحد.',mylist:'قائمتي',mylistSub:'احتفظ بما تريد مشاهدته لاحقاً',viewAll:'عرض الكل ↗',watch:'مشاهدة',share:'مشاركة',rateThis:'قيّم هذا العمل',rateEpisode:'قيّم هذه الحلقة',comments:'التعليقات',episodeComments:'تعليقات هذه الحلقة',sendComment:'إرسال التعليق',related:'قد يعجبك أيضاً',nextEpisode:'الحلقة التالية ⏭',loginToWatch:'سجّل الدخول لمشاهدة هذا المحتوى',loginRequired:'يجب تسجيل الدخول أولاً لمشاهدة المحتوى',filterAll:'الكل',filterAllGenres:'كل التصنيفات',filterAllYears:'كل السنوات',sortLatest:'الأحدث',sortPopular:'الأكثر مشاهدة',sortRating:'الأعلى تقييماً',sortTitle:'حسب الاسم',loadMore:'عرض المزيد',login:'دخول',profileHistoryTab:'سجل المشاهدة',profileWatchlist:'قائمتي',profileRatings:'تقييماتي',profileComments:'تعليقاتي',logout:'تسجيل الخروج',saved:'أُضيف إلى قائمتي',removed:'أُزيل من قائمتي',addToList:'أضف لقائمتي',inList:'في قائمتي',empty:'لا يوجد محتوى هنا بعد.',noResults:'لا توجد نتائج مطابقة',episodes:'الحلقات',season:'الموسم',commentLogin:'سجّل الدخول لتكتب تعليقاً',ratingLogin:'سجّل الدخول لتقييم العمل',ratingHint:'اختر عدد النجوم (1 إلى 5)',copyLink:'تم نسخ الرابط',welcomeBack:'أهلاً بعودتك',guestBanner:'سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك',loginAction:'تسجيل الدخول',browseEyebrow:'ZMN COLLECTION',browseAll:'المكتبة الكاملة',browseAllSub:'كل الأعمال في عالم زَمَن',browseMovies:'الأفلام',browseMoviesSub:'حكايات تستحق أمسيتك',browseSeries:'المسلسلات',browseSeriesSub:'رحلات لا تنتهي بحلقة واحدة',browseAnime:'عالم الأنمي',browseAnimeSub:'عوالم وشخصيات لا تُنسى',browseMyList:'قائمتي',browseMyListSub:'الأعمال التي حفظتها للمشاهدة لاحقاً',browseSearch:'نتائج البحث',browseGenre:'تصنيف',backToSeries:'العودة إلى العمل',prevEpisode:'الحلقة السابقة',allEpisodes:'كل الحلقات',downloadEpisode:'تحميل الحلقة',ratingOf:'تقييمك',seriesAverage:'متوسط المسلسل',seriesRatingHint:'متوسط تقييم الحلقات',ratingSaved:'تم حفظ تقييمك',commentPosted:'تم نشر تعليقك',seriesComments:'تعليقات العمل',footer:'كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.'},
-  en:{navHome:'Home',navMovies:'Movies',navSeries:'Series',navAnime:'Anime',navList:'My List',heroEyebrow:'CURATED STORIES FROM ZMN',discover:'Discover',details:'Details',welcome:'Welcome to the world of',intro:'From timeless tales to new discoveries, your time deserves the best.',continue:'Continue Watching',trending:'Trending Now',trendingSub:'Stories everyone is talking about',series:'Series Worth Your Time',seriesSub:'Journeys that go beyond one episode',animeTitle:'Another world,<br><em>endless stories.</em>',animeSub:'Discover the best anime worlds in one place.',exploreAnime:'Explore Anime ↗',anime:'Featured Anime',animeSub2:'Worlds and characters you never forget',new:'Just Arrived',newSub:'The latest additions to ZMN',genresTitle:'Find a story that fits your mood',categoriesSub:'Explore anime and series together through one collection link.',mylist:'My List',mylistSub:'Save what you want to watch later',viewAll:'View All ↗',watch:'Watch',share:'Share',rateThis:'Rate this title',rateEpisode:'Rate this episode',comments:'Comments',episodeComments:'Episode discussion',sendComment:'Post Comment',related:'You May Also Like',nextEpisode:'Next Episode ⏭',loginToWatch:'Sign in to watch this title',loginRequired:'Please sign in first to watch content',filterAll:'All',filterAllGenres:'All Genres',filterAllYears:'All Years',sortLatest:'Latest',sortPopular:'Most Watched',sortRating:'Top Rated',sortTitle:'A–Z',loadMore:'Load More',login:'Sign In',profileHistoryTab:'Watch History',profileWatchlist:'My List',profileRatings:'My Ratings',profileComments:'My Comments',logout:'Sign Out',saved:'Added to My List',removed:'Removed from My List',addToList:'Add to My List',inList:'In My List',empty:'No content here yet.',noResults:'No matching titles',episodes:'Episodes',season:'Season',commentLogin:'Sign in to post a comment',ratingLogin:'Sign in to rate',ratingHint:'Choose 1 to 5 stars',copyLink:'Link copied',welcomeBack:'Welcome back',guestBanner:'Sign in to watch movies, series and save your list',loginAction:'Sign In',browseEyebrow:'ZMN COLLECTION',browseAll:'Full Library',browseAllSub:'Every title in the ZMN universe',browseMovies:'Movies',browseMoviesSub:'Stories worth your evening',browseSeries:'Series',browseSeriesSub:'Journeys beyond a single episode',browseAnime:'Anime Universe',browseAnimeSub:'Worlds and characters you never forget',browseMyList:'My List',browseMyListSub:'Titles saved for later',browseSearch:'Search Results',browseGenre:'Genre',backToSeries:'Back to title',prevEpisode:'Previous Episode',allEpisodes:'All Episodes',downloadEpisode:'Download episode',ratingOf:'Your rating',seriesAverage:'Series average',seriesRatingHint:'Average of episode ratings',ratingSaved:'Rating saved',commentPosted:'Comment posted',seriesComments:'Title comments',footer:'Every story deserves time. Thank you for choosing ZMN.'}
+  ar:{navHome:'الرئيسية',navMovies:'أفلام',navSeries:'مسلسلات',navAnime:'أنمي',navList:'قائمتي',heroEyebrow:'حكايات مختارة من زَمَن',discover:'اكتشف الآن',details:'التفاصيل',welcome:'مرحباً بك في عالم',intro:'من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.',continue:'تابع المشاهدة',trending:'الأكثر رواجاً',trendingSub:'الأعمال التي يتحدث عنها الجميع',series:'مسلسلات تستحق وقتك',seriesSub:'رحلات لا تنتهي بحلقة واحدة',animeTitle:'عالم آخر،<br><em>حكايات بلا حدود.</em>',animeSub:'اكتشف عوالم الأنمي المختارة في مكان واحد.',exploreAnime:'استكشف الأنمي ↗',anime:'أنمي مختار',animeSub2:'عوالم وشخصيات لا تُنسى',new:'وصل حديثاً',newSub:'أحدث الإضافات إلى مكتبة زَمَن',genresTitle:'اختر الحكاية التي تناسب مزاجك',categoriesSub:'مجموعات تجمع الأنمي والمسلسلات تحت رابط واحد.',mylist:'قائمتي',mylistSub:'احتفظ بما تريد مشاهدته لاحقاً',viewAll:'عرض الكل ↗',watch:'مشاهدة',share:'مشاركة',rateThis:'قيّم هذا العمل',rateEpisode:'قيّم هذه الحلقة',comments:'التعليقات',episodeComments:'تعليقات هذه الحلقة',sendComment:'إرسال التعليق',related:'قد يعجبك أيضاً',nextEpisode:'الحلقة التالية ⏭',loginToWatch:'سجّل الدخول لمشاهدة هذا المحتوى',loginRequired:'يجب تسجيل الدخول أولاً لمشاهدة المحتوى',filterAll:'الكل',filterAllGenres:'كل التصنيفات',filterAllYears:'كل السنوات',sortLatest:'الأحدث',sortPopular:'الأكثر مشاهدة',sortRating:'الأعلى تقييماً',sortTitle:'حسب الاسم',loadMore:'عرض المزيد',login:'دخول',profileHistoryTab:'سجل المشاهدة',profileWatchlist:'قائمتي',profileRatings:'تقييماتي',profileComments:'تعليقاتي',logout:'تسجيل الخروج',saved:'أُضيف إلى قائمتي',removed:'أُزيل من قائمتي',addToList:'أضف لقائمتي',inList:'في قائمتي',empty:'لا يوجد محتوى هنا بعد.',noResults:'لا توجد نتائج مطابقة',episodes:'الحلقات',season:'الموسم',commentLogin:'سجّل الدخول لتكتب تعليقاً',ratingLogin:'سجّل الدخول لتقييم العمل',ratingHint:'اختر عدد النجوم (1 إلى 5)',copyLink:'تم نسخ الرابط',welcomeBack:'أهلاً بعودتك',guestBanner:'سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك',loginAction:'تسجيل الدخول',browseEyebrow:'ZMN COLLECTION',browseAll:'المكتبة الكاملة',browseAllSub:'كل الأعمال في عالم زَمَن',browseMovies:'الأفلام',browseMoviesSub:'حكايات تستحق أمسيتك',browseSeries:'المسلسلات',browseSeriesSub:'رحلات لا تنتهي بحلقة واحدة',browseAnime:'عالم الأنمي',browseAnimeSub:'عوالم وشخصيات لا تُنسى',browseMyList:'قائمتي',browseMyListSub:'الأعمال التي حفظتها للمشاهدة لاحقاً',browseSearch:'نتائج البحث',browseGenre:'تصنيف',backToSeries:'العودة إلى العمل',prevEpisode:'الحلقة السابقة',allEpisodes:'كل الحلقات',downloadEpisode:'تحميل الحلقة',ratingOf:'تقييمك',seriesAverage:'متوسط المسلسل',seriesRatingHint:'متوسط تقييم الحلقات',ratingSaved:'تم حفظ تقييمك',commentPosted:'تم نشر تعليقك',seriesComments:'تعليقات العمل',footer:'كل حكاية تستحق وقتاً. شكراً لأنك اخترت زَمَن.',topRated:'أعلى 10 أعمال تقييماً',topRatedSub:'الأعمال الأعلى تقييماً من مستخدمي زَمَن',gateTitle:'زيارة القناة قبل التحميل',gateMsg:'لتحميل الحلقة، يرجى زيارة قناتنا أولاً ثم الضغط على زر التحميل.',visitChannel:'↗ زيارة القناة',gateVisitFirst:'يجب زيارة القناة أولاً لتفعيل التحميل',gateReady:'تم تسجيل الزيارة — يمكنك التحميل الآن',searchAll:'عرض كل النتائج',searchEmpty:'لا توجد نتائج مطابقة'},
+  en:{navHome:'Home',navMovies:'Movies',navSeries:'Series',navAnime:'Anime',navList:'My List',heroEyebrow:'CURATED STORIES FROM ZMN',discover:'Discover',details:'Details',welcome:'Welcome to the world of',intro:'From timeless tales to new discoveries, your time deserves the best.',continue:'Continue Watching',trending:'Trending Now',trendingSub:'Stories everyone is talking about',series:'Series Worth Your Time',seriesSub:'Journeys that go beyond one episode',animeTitle:'Another world,<br><em>endless stories.</em>',animeSub:'Discover the best anime worlds in one place.',exploreAnime:'Explore Anime ↗',anime:'Featured Anime',animeSub2:'Worlds and characters you never forget',new:'Just Arrived',newSub:'The latest additions to ZMN',genresTitle:'Find a story that fits your mood',categoriesSub:'Explore anime and series together through one collection link.',mylist:'My List',mylistSub:'Save what you want to watch later',viewAll:'View All ↗',watch:'Watch',share:'Share',rateThis:'Rate this title',rateEpisode:'Rate this episode',comments:'Comments',episodeComments:'Episode discussion',sendComment:'Post Comment',related:'You May Also Like',nextEpisode:'Next Episode ⏭',loginToWatch:'Sign in to watch this title',loginRequired:'Please sign in first to watch content',filterAll:'All',filterAllGenres:'All Genres',filterAllYears:'All Years',sortLatest:'Latest',sortPopular:'Most Watched',sortRating:'Top Rated',sortTitle:'A–Z',loadMore:'Load More',login:'Sign In',profileHistoryTab:'Watch History',profileWatchlist:'My List',profileRatings:'My Ratings',profileComments:'My Comments',logout:'Sign Out',saved:'Added to My List',removed:'Removed from My List',addToList:'Add to My List',inList:'In My List',empty:'No content here yet.',noResults:'No matching titles',episodes:'Episodes',season:'Season',commentLogin:'Sign in to post a comment',ratingLogin:'Sign in to rate',ratingHint:'Choose 1 to 5 stars',copyLink:'Link copied',welcomeBack:'Welcome back',guestBanner:'Sign in to watch movies, series and save your list',loginAction:'Sign In',browseEyebrow:'ZMN COLLECTION',browseAll:'Full Library',browseAllSub:'Every title in the ZMN universe',browseMovies:'Movies',browseMoviesSub:'Stories worth your evening',browseSeries:'Series',browseSeriesSub:'Journeys beyond a single episode',browseAnime:'Anime Universe',browseAnimeSub:'Worlds and characters you never forget',browseMyList:'My List',browseMyListSub:'Titles saved for later',browseSearch:'Search Results',browseGenre:'Genre',backToSeries:'Back to title',prevEpisode:'Previous Episode',allEpisodes:'All Episodes',downloadEpisode:'Download episode',ratingOf:'Your rating',seriesAverage:'Series average',seriesRatingHint:'Average of episode ratings',ratingSaved:'Rating saved',commentPosted:'Comment posted',seriesComments:'Title comments',footer:'Every story deserves time. Thank you for choosing ZMN.',topRated:'Top 10 Rated Titles',topRatedSub:'The highest rated titles on ZMN',gateTitle:'Visit our channel before downloading',gateMsg:'Please visit our channel first, then press the download button.',visitChannel:'↗ Visit Channel',gateVisitFirst:'Visit the channel first to unlock downloading',gateReady:'Visit recorded — you can download now',searchAll:'View all results',searchEmpty:'No matching titles'}
 };
 
 const t=k=>dict[state.lang]?.[k]||dict.ar[k]||k;
@@ -25,10 +25,17 @@ function applyLang(){
   $('#langBtn').textContent=state.lang==='ar'?'EN':'ع';
   I18N_NODES.forEach(el=>{const v=t(el.dataset.t);if(v.includes('<'))el.innerHTML=v;else el.textContent=v;});
   $('#searchInput').placeholder=state.lang==='ar'?'ابحث عن فيلم أو مسلسل...':'Search movies, series, anime...';
-  renderHero();updateSaveUI();renderProfile();
+  renderHero();updateSaveUI();renderProfile();updateDownloadButton();
 }
 function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),3200);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normAr(s){return String(s??'').toLowerCase().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();}
+function matchItem(item,q){
+  const tokens=normAr(q).split(' ').filter(Boolean);
+  if(!tokens.length)return true;
+  const hay=normAr([item.title,item.title_en,item.genre,item.description,item.year,typeLabel(item.type)].join(' '));
+  return tokens.every(tok=>hay.includes(tok));
+}
 function typeLabel(type){return ({movie:t('navMovies'),series:t('navSeries'),anime:t('navAnime')})[type]||type;}
 function posterURL(x){return x?.poster||x?.backdrop||'';}
 function avg5(v){return Number(v)>0?(Number(v)/2).toFixed(1):'—';}
@@ -120,8 +127,64 @@ function applySiteSettings(){
   $('#continueShelf').hidden=!state.history.length||s.show_continue==='0';
   for(const id of ['#commentForm','#episodeCommentForm']){const form=$(id);if(form)form.hidden=s.allow_comments==='0';}
   for(const id of ['#ratingButtons','#episodeStars']){const stars=$(id);if(stars)stars.hidden=s.allow_ratings==='0';}
+  updateDownloadButton();
 }
 function updateGuestBanner(){const el=$('#guestBanner');if(el)el.hidden=Boolean(state.user);}
+
+/* ---------- Views, watch history & download gate ---------- */
+function gateConfig(){
+  const s=state.social||{};
+  const channel=['telegram','youtube','tiktok'].includes(s.download_gate_channel)?s.download_gate_channel:'telegram';
+  const url=s.download_gate_url||s[channel]||'';
+  return {enabled:s.download_gate_enabled==='1',channel,url,label:SOCIAL_META[channel]?.label||'تيليجرام'};
+}
+function updateDownloadButton(){
+  const btn=$('#episodeDownloadBtn');if(!btn)return;
+  const url=state.episodeData?.episode?.download_url||'';
+  state.pendingDownload=state.episodeData?.canWatch?url:'';
+  btn.hidden=!state.pendingDownload;
+  btn.textContent=(state.episodeData?.canWatch?'':'')+(t('downloadEpisode'));
+}
+function handleDownloadClick(){
+  const url=state.pendingDownload;if(!url)return;
+  const gate=gateConfig();
+  if(!gate.enabled||!gate.url){window.open(url,'_blank','noopener,noreferrer');return;}
+  openDownloadGate(gate);
+}
+function openDownloadGate(gate){
+  const key='zmn_gate:'+gate.url;
+  state.gateVisited=sessionStorage.getItem(key)||'';
+  $('#gateTitle').innerHTML=`${esc(t('gateTitle'))} <small>ZMN DOWNLOAD</small>`;
+  $('#gateMessage').textContent=t('gateMsg');
+  $('#gateChannelBtn').href=gate.url;
+  $('#gateChannelBtn').textContent=`${SOCIAL_META[gate.channel]?.icon||'↗'} ${t('visitChannel')} (${gate.label})`;
+  $('#gateNote').textContent=state.gateVisited===gate.url?t('gateReady'):t('gateVisitFirst');
+  $('#gateNote').className='token-note '+(state.gateVisited===gate.url?'ok':'');
+  $('#gateDownloadBtn').disabled=state.gateVisited!==gate.url;
+  openModal($('#downloadGateModal'));
+}
+async function recordView(cid,epid=''){
+  if(!cid)return;
+  try{
+    const d=await api('/api/views',{method:'POST',body:{content_id:cid,episode_id:epid,visitor_id:state.visitor}});
+    if(d.counted){
+      const x=state.items.find(i=>i.id===cid);
+      if(x)x.views_count=(Number(x.views_count)||0)+1;
+    }
+  }catch{}
+}
+async function recordWatch(cid,progress=0,duration=0){
+  if(!state.user||!cid)return;
+  try{
+    await api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:progress,duration_seconds:duration}});
+    const d=await api('/api/user/history');
+    state.history=d.items||[];
+    if(state.activity)state.activity=await api('/api/user/activity').catch(()=>state.activity);
+    $('#continueShelf').hidden=!state.history.length||state.social?.show_continue==='0';
+    shelfHTML('#continueCards',state.history);
+    renderProfile();
+  }catch{}
+}
 
 /* ---------- Auth gating ---------- */
 function requireLogin(action){
@@ -174,7 +237,7 @@ function shelfHTML(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map
 function renderAll(){
   renderHero();
   const list=state.items;
-  shelfHTML('#trendingCards',list.filter(x=>x.type==='movie').sort((a,b)=>(Number(b.average_rating)||0)-(Number(a.average_rating)||0)||(Number(b.ratings_count)||0)-(Number(a.ratings_count)||0)).slice(0,10));
+  shelfHTML('#trendingCards',list.slice().sort((a,b)=>(Number(b.average_rating)||0)-(Number(a.average_rating)||0)||(Number(b.ratings_count)||0)-(Number(a.ratings_count)||0)||(Number(b.views_count)||0)-(Number(a.views_count)||0)).slice(0,10));
   shelfHTML('#seriesCards',list.filter(x=>x.type==='series').slice(0,12));
   shelfHTML('#myListCards',state.watchlist);
   shelfHTML('#continueCards',state.history);
@@ -351,13 +414,19 @@ function route(){
   home.hidden=currentRoute.view!=='home';
   browse.hidden=currentRoute.view!=='browse';
   episode.hidden=currentRoute.view!=='episode';
-  $('#topbar').classList.remove('search-open');
-  if(currentRoute.path!=='/search')$('#searchInput').value='';
+  $('#searchResults').hidden=true;
+  if(currentRoute.path==='/search')$('#topbar').classList.add('search-open');
+  else{$('#topbar').classList.remove('search-open');$('#searchInput').value='';}
   $$('#mainNav a').forEach(a=>{
     const href=new URL(a.getAttribute('href'),location.origin).pathname.replace(/\/+$/,'')||'/';
     a.classList.toggle('active',href===currentRoute.path);
   });
-  const q=new URL(location.href).searchParams.get('q')||'';
+  const params=new URL(location.href).searchParams;
+  const q=params.get('q')||'';
+  const requestedSort=params.get('sort')||'';
+  currentRoute.sort=['latest','popular','rating','title','year'].includes(requestedSort)?requestedSort:'';
+  if(currentRoute.view==='browse')$('#sortSelect').value=currentRoute.sort||'latest';
+  if(currentRoute.path==='/search')$('#searchInput').value=q;
   if(currentRoute.view==='episode'){
     document.title=`${t('episodeComments')} | زَمَن ZMN`;
     loadEpisode(currentRoute.episodeId);
@@ -392,7 +461,7 @@ async function fetchBrowse(loadMore=false){
   let items,total;
   if(r.mylist){items=state.watchlist;total=items.length;}
   else{
-    const p=new URLSearchParams({limit:'24',offset:String(state.browseOffset),sort:$('#sortSelect').value||'latest'});
+    const p=new URLSearchParams({limit:'24',offset:String(state.browseOffset),sort:r.sort||$('#sortSelect').value||'latest'});
     if(r.type)p.set('type',r.type);
     if(r.genre)p.set('genre',r.genre);
     if(r.categoryId)p.set('category_id',r.categoryId);
@@ -404,13 +473,24 @@ async function fetchBrowse(loadMore=false){
     const y=$('#yearSelect').value;if(y)p.set('year',y);
     const q=(new URL(location.href).searchParams.get('q')||$('#searchInput').value||'').trim().slice(0,80);
     if(q)p.set('q',q);
-    try{const d=await api('/api/catalog?'+p);items=(d.items||[]).filter(x=>x.type!=='trailer');total=d.total||0;}
-    catch{items=[];total=0;}
+    try{
+      const d=await api('/api/catalog?'+p);
+      items=(d.items||[]).filter(x=>x.type!=='trailer');
+      total=d.total||0;
+      if(r.search&&q){
+        const local=state.items.filter(x=>matchItem(x,q));
+        const merged=new Map([...local,...items].map(x=>[x.id,x]));
+        items=[...merged.values()];
+        if(r.sort==='rating'||(!r.sort&&$('#sortSelect').value==='rating'))items.sort((a,b)=>(Number(b.average_rating)||0)-(Number(a.average_rating)||0)||(Number(b.ratings_count)||0)-(Number(a.ratings_count)||0));
+        total=items.length;
+      }
+    }
+    catch{items=(r.search&&q)?state.items.filter(x=>matchItem(x,q)):[];total=items.length;}
   }
   if(loadMore){state.browseOffset+=24;$('#browseGrid').innerHTML+=items.map(x=>card(x)).join('');}
   else{$('#browseGrid').innerHTML=items.map(x=>card(x)).join('')||`<p class="empty-state">${t('noResults')}</p>`;}
   $('#resultsCount').textContent=`${total} ${state.lang==='ar'?'عمل':'titles'}`;
-  $('#loadMoreBtn').hidden=items.length<24||(state.browseOffset+items.length)>=total||Boolean(r.mylist);
+  $('#loadMoreBtn').hidden=items.length<24||(state.browseOffset+items.length)>=total||Boolean(r.mylist||r.search);
 }
 
 /* ---------- Details ---------- */
@@ -487,8 +567,8 @@ async function loadEpisode(epid){
   $('#episodePlayerMount').innerHTML='';
   const playerWrap=$('#episodePlayerMount').parentElement;
   playerWrap.style.aspectRatio='16 / 9';
-  $('#episodeDownloadBtn').hidden=true;
-  $('#episodeDownloadBtn').removeAttribute('href');
+  state.pendingDownload='';
+  updateDownloadButton();
   $('#episodeLock').hidden=true;
   try{
     const d=await api('/api/episodes/'+encodeURIComponent(epid));
@@ -512,9 +592,12 @@ async function loadEpisode(epid){
     ].filter(Boolean).join('');
     updateSaveUI();
     $('#prevEpisodeBtn').hidden=!d.prev;$('#nextEpisodeBtn').hidden=!d.next;
-    if(d.canWatch&&ep.download_url){$('#episodeDownloadBtn').href=ep.download_url;$('#episodeDownloadBtn').hidden=false;}
-    if(d.canWatch&&ep.video_url){mountPlayer($('#episodePlayerMount'),ep.video_url,`${content.title} — ${ep.title}`,content.id);}
-    else{$('#episodeLock').hidden=false;}
+    recordView(content.id,epid);
+    if(d.canWatch){
+      try{localStorage.setItem('zmn_last_ep:'+state.user.id+':'+content.id,epid);}catch{}
+      mountPlayer($('#episodePlayerMount'),ep.video_url,`${content.title} — ${ep.title}`,content.id,epid);
+    }else{$('#episodeLock').hidden=false;}
+    updateDownloadButton();
     const sk='ep:'+epid;
     state.commentCache[sk]=d.comments||[];
     state.seriesRatingCache[content.id]=await api('/api/ratings?content_id='+encodeURIComponent(content.id)).catch(()=>({average:0,count:0}));
@@ -542,22 +625,27 @@ function renderEpisodeComments(){
 }
 
 /* ---------- Player (login required) ---------- */
-function mountPlayer(mount,url,title,cid){
+function mountPlayer(mount,url,title,cid,epid=''){
   if(!url){mount.innerHTML=`<div class="player-empty">${state.lang==='ar'?'لا يوجد رابط فيديو لهذا المحتوى بعد.':'No video available yet.'}</div>`;return;}
   const isEmbed=!/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(url);
   mount.innerHTML=isEmbed
     ?`<iframe class="episode-embed-iframe" src="${esc(url)}" title="${esc(title||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`
     :`<video class="episode-video" src="${esc(url)}" controls autoplay playsinline></video>`;
   if(cid){
-    api('/api/views',{method:'POST',body:{content_id:cid,visitor_id:state.visitor}}).catch(()=>{});
+    recordView(cid,epid);
+    recordWatch(cid);
     const vid=mount.querySelector('video');
     if(vid){
       let last=0;
       vid.addEventListener('timeupdate',()=>{
         const now=Math.floor(vid.currentTime);
-        if(now-last>=10){last=now;api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});}
+        if(now-last>=10){
+          last=now;
+          api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});
+          if(now%30<10)recordWatch(cid,now,Math.floor(vid.duration)||0);
+        }
       });
-      vid.addEventListener('ended',()=>{api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:0,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});});
+      vid.addEventListener('ended',()=>{recordWatch(cid,0,Math.floor(vid.duration)||0);});
     }
   }
 }
@@ -629,7 +717,7 @@ function bindUI(){
       if(open)setTimeout(()=>$('#searchInput').focus(),60);
       return;
     }
-    if(e.target.closest('#searchClose')){$('#topbar').classList.remove('search-open');$('#searchInput').blur();return;}
+    if(e.target.closest('#searchClose')){$('#searchResults').hidden=true;$('#topbar').classList.remove('search-open');$('#searchInput').blur();return;}
     if(e.target.closest('#langBtn')){state.lang=state.lang==='ar'?'en':'ar';applyLang();renderAll();if(currentRoute.view==='episode')loadEpisode(currentRoute.episodeId);return;}
     if(e.target.closest('#loadMoreBtn')){fetchBrowse(true);return;}
     if(e.target.closest('#episodeBack')){const d=state.episodeData;if(d)openDetails(d.content.id);return;}
@@ -638,24 +726,59 @@ function bindUI(){
     if(e.target.closest('#prevEpisodeBtn')){const p=state.episodeData?.prev;if(p)go('/episode/'+encodeURIComponent(p.id));return;}
     if(e.target.closest('#nextEpisodeBtn')){const n=state.episodeData?.next;if(n)go('/episode/'+encodeURIComponent(n.id));return;}
     if(e.target.closest('#episodeSaveBtn')){toggleSave(state.episodeData?.content.id);return;}
+    if(e.target.closest('#episodeDownloadBtn')){handleDownloadClick();return;}
+    if(e.target.closest('#gateChannelBtn')){
+      const gate=gateConfig();sessionStorage.setItem('zmn_gate:'+gate.url,gate.url);
+      $('#gateNote').textContent=t('gateReady');$('#gateNote').className='token-note ok';$('#gateDownloadBtn').disabled=false;
+      return;
+    }
+    if(e.target.closest('#gateDownloadBtn')){
+      const url=state.pendingDownload;closeModal($('#downloadGateModal'));
+      if(url)window.open(url,'_blank','noopener,noreferrer');
+      return;
+    }
+    const suggestion=e.target.closest('[data-search-result]');
+    if(suggestion){$('#searchResults').hidden=true;openDetails(suggestion.dataset.searchResult);return;}
+    if(!e.target.closest('#searchBox'))$('#searchResults').hidden=true;
   });
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){closeAll();$('#mainNav').classList.remove('open');$('#topbar').classList.remove('search-open');}
+    if(e.key==='Escape'){closeAll();$('#mainNav').classList.remove('open');$('#searchResults').hidden=true;if(currentRoute.path!=='/search')$('#topbar').classList.remove('search-open');}
     if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#topbar').classList.add('search-open');$('#searchInput').focus();}
   });
-  let searchTimer;
+  function renderSearchSuggestions(q){
+    const box=$('#searchResults');
+    if(!q){box.hidden=true;box.innerHTML='';return;}
+    const matches=state.items.filter(x=>matchItem(x,q)).sort((a,b)=>(Number(b.average_rating)||0)-(Number(a.average_rating)||0)).slice(0,7);
+    box.innerHTML=matches.length?`<div class="search-results-list">${matches.map(x=>`<button type="button" class="search-result-row" data-search-result="${esc(x.id)}"><span class="search-result-thumb">${posterURL(x)?`<img src="${esc(posterURL(x))}" alt="">`:'ز'}</span><span class="search-result-copy"><b>${esc(x.title)}</b><small>${esc(typeLabel(x.type))}${x.year?' · '+esc(x.year):''}${Number(x.average_rating)>0?' · ★ '+avg5(x.average_rating):''}</small></span><span class="search-result-arrow">↗</span></button>`).join('')}</div><button type="button" class="search-results-all" data-search-all>${esc(t('searchAll'))} «${esc(q)}» →</button>`:`<p class="search-empty">${esc(t('searchEmpty'))}</p>`;
+    box.hidden=false;
+    const all=box.querySelector('[data-search-all]');
+    if(all)all.onclick=submitSearch;
+  }
+  function submitSearch(){
+    const q=$('#searchInput').value.trim();
+    $('#searchResults').hidden=true;
+    const url=new URL(location.href);
+    if(q){url.pathname='/search';url.searchParams.set('q',q);url.searchParams.delete('sort');}
+    else if(url.pathname==='/search')url.searchParams.delete('q');
+    else return;
+    const target=url.pathname+url.search;
+    if(target!==location.pathname+location.search){history.pushState({},'',target);route();}
+    else fetchBrowse();
+  }
   $('#searchInput').addEventListener('input',()=>{
-    clearTimeout(searchTimer);
-    searchTimer=setTimeout(()=>{
-      const q=$('#searchInput').value.trim();
-      const url=new URL(location.href);
-      if(q){url.pathname='/search';url.searchParams.set('q',q);}
-      else if(url.pathname==='/search'){url.searchParams.delete('q');}
-      if(url.pathname+url.search!==location.pathname+location.search){history.pushState({},'',url.pathname+url.search);route();}
-      else if(currentRoute.view==='browse')fetchBrowse();
-    },260);
+    clearTimeout(state.searchTimer);
+    const q=$('#searchInput').value.trim();
+    renderSearchSuggestions(q);
+    if(currentRoute.path==='/search'){
+      state.searchTimer=setTimeout(()=>{
+        const u=new URL(location.href);
+        if(q)u.searchParams.set('q',q);else u.searchParams.delete('q');
+        if(u.pathname+u.search!==location.pathname+location.search)history.replaceState({},'',u.pathname+u.search);
+        fetchBrowse();
+      },200);
+    }
   });
-  $('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#topbar').classList.remove('search-open');$('#searchInput').blur();}});
+  $('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSearch();}});
   $('#loginForm').addEventListener('submit',e=>{e.preventDefault();authSubmit(e.currentTarget,'login');});
   $('#registerForm').addEventListener('submit',e=>{e.preventDefault();authSubmit(e.currentTarget,'register');});
   $('#recoverForm').addEventListener('submit',async e=>{
@@ -695,7 +818,8 @@ function bindUI(){
     if(value.startsWith('genre:')){go('/genre/'+encodeURIComponent(value.slice(6)));return;}
     fetchBrowse();
   });
-  ['#yearSelect','#sortSelect'].forEach(s=>$(s).addEventListener('change',()=>fetchBrowse()));
+  $('#yearSelect').addEventListener('change',()=>fetchBrowse());
+  $('#sortSelect').addEventListener('change',()=>{currentRoute.sort=$('#sortSelect').value;fetchBrowse();});
   setInterval(()=>{if(state.heroItems.length>1&&currentRoute.view==='home'&&!document.hidden){state.heroIndex=(state.heroIndex+1)%state.heroItems.length;renderHero();}},7000);
 }
 async function verifyResetToken(token){
@@ -726,7 +850,7 @@ function renderProfileList(tab){
   const act=state.activity||{};
   let html='';
   if(state.activeProfileTab==='history'){
-    html=(act.history||state.history).map(x=>profileRow({id:x.id,thumb:posterURL(x),title:x.title,sub:`${typeLabel(x.type)} · ${x.year||''}${x.watched_at?' · '+String(x.watched_at).slice(0,10):''}`})).join('');
+    html=(state.history.length?state.history:(act.history||[])).map(x=>profileRow({id:x.id,thumb:posterURL(x),title:x.title,sub:`${typeLabel(x.type)} · ${x.year||''}${x.watched_at?' · '+String(x.watched_at).slice(0,10):''}`})).join('');
   }else if(state.activeProfileTab==='watchlist'){
     html=(act.watchlist||state.watchlist).map(x=>profileRow({id:x.id,thumb:posterURL(x),title:x.title,sub:`${typeLabel(x.type)} · ${x.year||''}`})).join('');
   }else if(state.activeProfileTab==='ratings'){
@@ -737,8 +861,10 @@ function renderProfileList(tab){
   $('#profileList').innerHTML=html||`<p class="empty-state">${t('empty')}</p>`;
   $$('#profileList .history-row').forEach(b=>b.addEventListener('click',()=>{
     closeModal($('#profileModal'));
-    if(b.dataset.episodeId)go('/episode/'+encodeURIComponent(b.dataset.episodeId));
-    else openDetails(b.dataset.id);
+    if(b.dataset.episodeId){go('/episode/'+encodeURIComponent(b.dataset.episodeId));return;}
+    const last=state.user?localStorage.getItem('zmn_last_ep:'+state.user.id+':'+b.dataset.id):'';
+    if(last){go('/episode/'+encodeURIComponent(last));return;}
+    openDetails(b.dataset.id);
   }));
 }
 

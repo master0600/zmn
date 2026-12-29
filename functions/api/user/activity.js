@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   const uid = a.user.id;
   const [history, watchlist, ratings, episodeRatings, comments, counts] = await Promise.all([
     env.DB.prepare(`SELECT c.id,c.title,c.title_en,c.type,c.year,c.poster,c.backdrop,h.progress_seconds,h.duration_seconds,h.updated_at AS watched_at
-      FROM watch_history h JOIN content c ON c.id=h.content_id WHERE h.user_id=? ORDER BY h.updated_at DESC LIMIT 60`).bind(uid).all(),
+      FROM watch_history h JOIN content c ON c.id=h.content_id WHERE h.user_id=? AND c.status='published' ORDER BY h.updated_at DESC LIMIT 60`).bind(uid).all(),
     env.DB.prepare(`SELECT c.id,c.title,c.title_en,c.type,c.year,c.poster,c.backdrop,w.created_at AS saved_at
       FROM watchlist w JOIN content c ON c.id=w.content_id WHERE w.user_id=? ORDER BY w.created_at DESC LIMIT 100`).bind(uid).all(),
     env.DB.prepare(`SELECT c.id,c.title,c.type,c.year,c.poster,r.score,r.updated_at AS rated_at

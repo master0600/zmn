@@ -1,7 +1,8 @@
 import { json, fail, requireAdmin, clean } from '../_shared.js';
 
-const KEYS = ['tiktok', 'youtube', 'telegram', 'brand_color', 'accent_color', 'site_title', 'site_tagline', 'footer_text', 'show_series', 'show_genres', 'show_continue', 'show_watchlist', 'allow_comments', 'allow_ratings'];
-const URL_KEYS = new Set(['tiktok', 'youtube', 'telegram']);
+const KEYS = ['tiktok', 'youtube', 'telegram', 'brand_color', 'accent_color', 'site_title', 'site_tagline', 'footer_text', 'show_series', 'show_genres', 'show_continue', 'show_watchlist', 'allow_comments', 'allow_ratings', 'download_gate_enabled', 'download_gate_channel', 'download_gate_url'];
+const URL_KEYS = new Set(['tiktok', 'youtube', 'telegram', 'download_gate_url']);
+const GATE_CHANNELS = new Set(['', 'telegram', 'youtube', 'tiktok']);
 const COLOR_KEYS = new Set(['brand_color', 'accent_color']);
 const TEXT_LIMITS = { site_title: 80, site_tagline: 240, footer_text: 180 };
 
@@ -24,7 +25,8 @@ export async function onRequestPost({ request, env }) {
     const v = clean(d[k] || '', TEXT_LIMITS[k] || 500);
     if (URL_KEYS.has(k) && v && !/^https:\/\//i.test(v)) return fail('يجب أن يبدأ كل رابط بـ HTTPS');
     if (COLOR_KEYS.has(k) && v && !/^#[0-9a-f]{6}$/i.test(v)) return fail('صيغة اللون غير صالحة');
-    if ((k.startsWith('show_') || k.startsWith('allow_')) && !['0', '1'].includes(v)) return fail('قيمة الخيار غير صالحة');
+    if ((k.startsWith('show_') || k.startsWith('allow_') || k === 'download_gate_enabled') && !['0', '1'].includes(v)) return fail('قيمة الخيار غير صالحة');
+    if (k === 'download_gate_channel' && !GATE_CHANNELS.has(v)) return fail('قناة بوابة التحميل غير صالحة');
     values[k] = v;
   }
   if (!Object.keys(values).length) return fail('لم يتم إرسال إعدادات للحفظ');
