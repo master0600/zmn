@@ -434,3 +434,7 @@ footer img.brand-mark{width:32px;height:32px}
   .mobile-menu{font-size:24px;padding:4px}
   .episode-player-wrap,.episode-player-wrap.portrait-embed{border-radius:8px;max-height:56vh}
 }
+
+/* Egyst-style embed stage: always exactly 16:9 and centered, never portrait or stretched */
+.episode-player-wrap,.episode-player-wrap.portrait-embed{width:min(1100px,100%,calc(70vh * 16 / 9));max-height:none;aspect-ratio:16/9}
+@media(max-width:760px){.episode-player-wrap,.episode-player-wrap.portrait-embed{width:min(100%,calc(56vh * 16 / 9));max-height:none}}
