@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=11">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=12">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -34,7 +34,7 @@
 <div class="hero-brandline">ZMN <b>•</b> CINEMATIC UNIVERSE</div>
 <h1 id="heroTitle">كل حكاية<br><em>تترك أثراً.</em></h1><p id="heroDesc">اكتشف عوالم جديدة، وشاهد القصص التي تستحق أن تعيشها.</p>
 <div class="hero-meta" id="heroMeta"><span>ZMN</span><span>Stories that stay</span></div>
-<div class="hero-buttons"><button class="btn btn-primary" id="heroPlay">▶ <span data-t="discover">اكتشف الآن</span></button><button class="btn btn-secondary" id="heroInfo">ⓘ <span data-t="details">التفاصيل</span></button></div>
+<div class="hero-buttons"><button class="btn btn-primary" id="heroPlay">▶ <span data-t="discover">اكتشف الآن</span></button></div>
 </div><div class="hero-side-note">STORIES THAT STAY <b>／</b> ZMN ORIGINAL</div><div class="hero-indicators" id="heroIndicators"></div><div class="hero-scroll">SCROLL TO EXPLORE <span>↓</span></div></section>
 
 <div class="page-shell"><section class="intro-row"><div><div class="eyebrow small"><i></i><span data-t="welcome">مرحباً بك في عالم</span></div><h2 id="siteTitle">زَمَن<span class="red-period">.</span></h2></div><p id="siteTagline">من الحكايات الخالدة إلى الاكتشافات الجديدة، وقتك يستحق الأفضل.</p></section>
@@ -45,7 +45,6 @@
 
 
 
-<section class="genre-area" data-site-section="genres"><div class="genre-heading"><span class="eyebrow small">CURATED COLLECTIONS</span><h2 data-t="genresTitle">اختر الحكاية التي تناسب مزاجك</h2><p data-t="categoriesSub">مجموعات تجمع الأنمي والمسلسلات تحت رابط واحد.</p></div><div class="genre-pills" id="genres"></div></section>
 <section class="shelf" id="mylist" data-site-section="watchlist"><div class="shelf-head"><div><span class="eyebrow small">SAVED FOR LATER</span><h2 data-t="mylist">قائمتي</h2><p data-t="mylistSub">احتفظ بما تريد مشاهدته لاحقاً</p></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="myListCards"></div></section>
 </div></main>
 
@@ -107,6 +106,7 @@
 <div class="eyebrow small">ZMN COLLECTION</div><h2 id="detailTitle"></h2><div class="detail-meta" id="detailMeta"></div><p class="detail-description" id="detailDescription"></p>
 <div class="detail-ctas"><button class="btn btn-primary" id="detailPlay">▶ <span id="detailPlayLabel" data-t="watch">مشاهدة</span></button><button class="btn btn-secondary" id="detailSave">＋ قائمتي</button><button class="btn btn-secondary" id="detailShare" aria-label="مشاركة">↗ <span data-t="share">مشاركة</span></button><button class="btn btn-secondary" type="button" data-report-issue>⚑ إبلاغ</button></div>
 <div class="detail-lock-note" id="detailLockNote" hidden>🔒 <span data-t="loginToWatch">سجّل الدخول لمشاهدة هذا المحتوى</span></div>
+<div class="detail-soon-note" id="detailSoonNote" hidden>🕒 <span data-t="comingSoonNote">قريباً سيعرض — لم يُطرح بعد</span></div>
 <section class="episodes-area" id="detailSeasons" hidden></section>
 <div class="rating-area"><div><strong data-t="rateThis">قيّم هذا العمل</strong><span id="ratingAverage">—</span><small id="ratingSub"></small></div><div class="star-rating" id="ratingButtons"></div></div>
 <section class="comments-area"><h3 id="commentsLabel" data-t="seriesComments">تعليقات العمل</h3><form id="commentForm"><textarea id="commentText" maxlength="1500" placeholder="شارك رأيك باحترام..."></textarea><button class="btn btn-primary" type="submit" data-t="sendComment">إرسال التعليق</button></form><div id="commentList" class="comment-list"></div></section>
@@ -196,5 +196,5 @@
   new MutationObserver(place).observe(document.body,{childList:true});
 })();
 </script>
-<script src="/app.js?v=10" defer></script>
+<script src="/app.js?v=11" defer></script>
 </body></html>

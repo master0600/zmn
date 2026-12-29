@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS content (
  poster TEXT DEFAULT '', backdrop TEXT DEFAULT '', video_url TEXT DEFAULT '',
  video_kind TEXT NOT NULL DEFAULT 'trailer' CHECK(video_kind IN ('licensed','trailer','external')),
  description TEXT DEFAULT '', description_en TEXT DEFAULT '', featured INTEGER DEFAULT 0,
- status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','draft','hidden')),
+ status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','draft','hidden')), coming_soon INTEGER NOT NULL DEFAULT 0,
  views_count INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );

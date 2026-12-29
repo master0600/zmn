@@ -1,5 +1,5 @@
 import { json, fail, requireAdmin, clean, id } from '../_shared.js';
-const fields = ['id', 'title', 'title_en', 'year', 'type', 'genre', 'rating', 'duration', 'poster', 'backdrop', 'video_url', 'video_kind', 'description', 'description_en', 'featured', 'status'];
+const fields = ['id', 'title', 'title_en', 'year', 'type', 'genre', 'rating', 'duration', 'poster', 'backdrop', 'video_url', 'video_kind', 'description', 'description_en', 'featured', 'status', 'coming_soon'];
 
 export async function onRequestGet({ request, env }) {
   const denied = requireAdmin(request, env);
@@ -37,7 +37,8 @@ export async function onRequestPost({ request, env }) {
     description: clean(d.description, 5000),
     description_en: clean(d.description_en, 5000),
     featured: d.featured ? 1 : 0,
-    status: ['published', 'draft', 'hidden'].includes(d.status) ? d.status : 'published'
+    status: ['published', 'draft', 'hidden'].includes(d.status) ? d.status : 'published',
+    coming_soon: d.coming_soon ? 1 : 0
   };
   const hasCategorySelection = Array.isArray(d.category_ids);
   const categoryIds = [...new Set((hasCategorySelection ? d.category_ids : []).map(x => clean(x, 80)).filter(Boolean))].slice(0, 40);

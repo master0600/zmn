@@ -8,6 +8,7 @@ export async function onRequestGet({ request, params, env }) {
   if (!ep) return fail('الحلقة غير موجودة', 404);
   const content = await env.DB.prepare(`${publicContent} WHERE c.id=? AND c.status='published'`).bind(ep.content_id).first();
   if (!content) return fail('العمل غير موجود', 404);
+  if (content.coming_soon) return fail('هذا العمل سيعرض قريباً', 403);
   const user = await currentUser(request, env);
   const siblings = (await env.DB.prepare(
     'SELECT id,episode_number,title,duration FROM episodes WHERE season_id=? ORDER BY episode_number'
