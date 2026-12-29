@@ -10,10 +10,10 @@ export async function onRequestGet({ request, params, env }) {
   if (!content) return fail('العمل غير موجود', 404);
   const user = await currentUser(request, env);
   const siblings = (await env.DB.prepare(
-    'SELECT id,episode_number,title,duration,video_url,video_kind FROM episodes WHERE season_id=? ORDER BY episode_number'
+    'SELECT id,episode_number,title,duration FROM episodes WHERE season_id=? ORDER BY episode_number'
   ).bind(ep.season_id).all()).results || [];
   const idx = siblings.findIndex(x => x.id === ep.id);
-  const safeSiblings = siblings.map(x => ({ id: x.id, episode_number: x.episode_number, title: x.title, duration: x.duration, has_video: Boolean(x.video_url) }));
+  const safeSiblings = siblings.map(x => ({ id: x.id, episode_number: x.episode_number, title: x.title, duration: x.duration }));
   const rating = await env.DB.prepare('SELECT ROUND(AVG(score),1) AS average, COUNT(*) AS count FROM episode_ratings WHERE episode_id=?').bind(ep.id).first();
   const myRating = user ? await env.DB.prepare('SELECT score FROM episode_ratings WHERE episode_id=? AND user_id=?').bind(ep.id, user.id).first() : null;
   const comments = await commentsFor(env, { episodeId: ep.id, userId: user?.id || null });
