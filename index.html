@@ -89,7 +89,7 @@
 <div id="episodeCommentList" class="comment-list"></div></section>
 </div></main>
 
-<section class="ads-section" id="adsSection" aria-label="إعلانات">
+<section class="ads-section" id="adsSection" aria-label="إعلانات" hidden>
   <div class="ads-label">إعلان · ADVERTISEMENT</div>
   <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
   <div class="ad-slot-160" id="atIframeSlot"></div>
@@ -165,11 +165,19 @@
     popTag.src=POP_SRC;
     document.body.appendChild(popTag);
   }
+  // Show the bottom ad area only on /episode* pages (highest revenue, sits below the player).
+  var adsSection=document.getElementById('adsSection');
+  function syncAdsVisibility(){
+    if(!adsSection)return;
+    if(/^\/episode(?:\/|$)/.test(location.pathname))adsSection.removeAttribute('hidden');
+    else adsSection.setAttribute('hidden','');
+  }
+  syncAdsVisibility();
   syncPopunder();
   var push=history.pushState,replace=history.replaceState;
-  history.pushState=function(){push.apply(history,arguments);syncPopunder();};
-  history.replaceState=function(){replace.apply(history,arguments);syncPopunder();};
-  window.addEventListener('popstate',syncPopunder);
+  history.pushState=function(){push.apply(history,arguments);syncPopunder();syncAdsVisibility();};
+  history.replaceState=function(){replace.apply(history,arguments);syncPopunder();syncAdsVisibility();};
+  window.addEventListener('popstate',function(){syncPopunder();syncAdsVisibility();});
 })();
 </script>
 <script>
