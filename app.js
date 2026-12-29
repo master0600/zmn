@@ -25,6 +25,7 @@ function applyLang(){
   $$('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(v.includes('<'))el.innerHTML=v;else el.textContent=v;});
   $('#searchInput').placeholder=state.lang==='ar'?'ابحث عن فيلم أو مسلسل...':'Search movies, series, anime...';
   renderHero();updateSaveUI();renderProfile();updateDownloadButton();
+  if(state.active){const isSeries=state.active.type==='series'||state.active.type==='anime';$('#detailPlayLabel').textContent=isSeries?(state.lang==='ar'?'اختر الحلقة':'Choose Episode'):t('watch');}
 }
 function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),3200);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -391,7 +392,8 @@ async function reactToComment(btn){
 /* ---------- Page analytics ---------- */
 let trackedPath='',trackedSession='',trackedAt=0;
 function sendAnalytics(seconds=0){
-  const body={visitor_id:state.visitor,session_id:trackedSession,path:trackedPath,seconds};
+  const body={visitor_id:state.visitor,session_id:trackedSession,path:trackedPath,seconds,
+    lang:navigator.language||'',screen:`${screen.width}x${screen.height}`,referer:document.referrer||''};
   api('/api/analytics',{method:'POST',body}).catch(()=>{});
 }
 function flushAnalytics(){
@@ -406,6 +408,7 @@ function trackPage(){
 }
 setInterval(flushAnalytics,30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAnalytics();});
+window.addEventListener('pagehide',flushAnalytics);
 
 /* ---------- Routing / dedicated pages ---------- */
 const ROUTES={
@@ -536,6 +539,8 @@ async function openDetails(cid){
     $('#detailMeta').innerHTML=[typeLabel(x.type),x.year,x.rating?`★ ${esc(x.rating)}`:'',x.duration,x.genre].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
     $('#detailDescription').textContent=x.description||t('intro');
     $('#detailLockNote').hidden=Boolean(d.canWatch);
+    const isSeries=x.type==='series'||x.type==='anime';
+    $('#detailPlayLabel').textContent=isSeries?(state.lang==='ar'?'اختر الحلقة':'Choose Episode'):t('watch');
     $('#detailSeasons').hidden=!state.seasons.length;
     renderSeasons();
     $('#detailRelated').hidden=!(d.related||[]).length;
@@ -688,17 +693,20 @@ function playVideo(url,kind,title,cid){
   $('#playerTitle').textContent=title||'';
   openModal($('#playerModal'));
 }
+function focusEpisodes(){
+  const el=$('#detailSeasons');if(!el||el.hidden)return;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),1600);
+}
 function playTitle(cid){
   const x=state.items.find(i=>i.id===cid)||state.detailData?.item;
   if(!x)return;
-  if(!requireLogin(()=>playTitle(cid)))return;
+  // المسلسلات والأنمي تفتح صفحة الوصف والمواسم؛ الاختيار يكون بضغط المستخدم على حلقة محددة
   if(x.type==='series'||x.type==='anime'){
-    openDetails(cid).then(()=>{
-      const season=state.seasons[0],ep=season?.episodes?.[0];
-      if(ep){closeAll();go('/episode/'+encodeURIComponent(ep.id));}
-    });
+    openDetails(cid).then(()=>focusEpisodes());
     return;
   }
+  if(!requireLogin(()=>playTitle(cid)))return;
   openDetails(cid).then(()=>{
     const d=state.detailData;if(!d||!d.canWatch)return;
     closeModal($('#detailsModal'));
@@ -716,7 +724,7 @@ function bindUI(){
     const react=e.target.closest('[data-react]');if(react){e.stopPropagation();reactToComment(react);return;}
     const score=e.target.closest('[data-score]');if(score){e.stopPropagation();submitRating(Number(score.dataset.score),score.dataset.scope||'series');return;}
     const openTitle=e.target.closest('[data-open-title]');if(openTitle){openDetails(openTitle.dataset.openTitle);return;}
-    const play=e.target.closest('[data-play]');if(play){e.stopPropagation();playTitle(play.dataset.play);return;}
+    const play=e.target.closest('[data-play]');if(play){e.stopPropagation();openDetails(play.dataset.play);return;}
     const cardEl=e.target.closest('.poster-card');if(cardEl){openDetails(cardEl.dataset.id);return;}
     const heroDot=e.target.closest('[data-hero]');if(heroDot){state.heroIndex=Number(heroDot.dataset.hero);renderHero();return;}
     const genre=e.target.closest('[data-genre]');if(genre){go('/genre/'+encodeURIComponent(genre.dataset.genre));return;}
@@ -731,10 +739,14 @@ function bindUI(){
     const profTab=e.target.closest('[data-profile-tab]');if(profTab){
       $$('[data-profile-tab]').forEach(b=>b.classList.toggle('active',b===profTab));renderProfileList(profTab.dataset.profileTab);return;
     }
-    if(e.target.closest('#detailPlay')){playTitle(state.active?.id);return;}
+    if(e.target.closest('#detailPlay')){
+      const x=state.active;
+      if(x&&(x.type==='series'||x.type==='anime')){focusEpisodes();return;}
+      playTitle(state.active?.id);return;
+    }
     if(e.target.closest('#detailSave')){toggleSave(state.active?.id);return;}
     if(e.target.closest('#detailShare')){const u=location.origin+'/title/'+encodeURIComponent(state.active?.id||'');navigator.clipboard?.writeText(u).catch(()=>{});toast(t('copyLink'));return;}
-    if(e.target.closest('#heroPlay')){const x=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];playTitle(x?.id);return;}
+    if(e.target.closest('#heroPlay')){const x=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];if(x)openDetails(x.id);return;}
     if(e.target.closest('#heroInfo')){const x=state.heroItems[state.heroIndex%Math.max(1,state.heroItems.length)];if(x)openDetails(x.id);return;}
     if(e.target.closest('#guestLoginBtn')){requireLogin();return;}
     if(e.target.closest('#profileBtn')){

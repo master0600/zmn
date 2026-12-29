@@ -29,7 +29,9 @@
 .browse-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 .load-more-wrap{display:flex;justify-content:center;margin-top:36px}
 .detail-lock-note{margin:-4px 0 18px;padding:10px 14px;border-radius:6px;background:#e11d351a;border:1px solid #e11d3544;color:#ff9aa6;font-size:11px}
-.season-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:24px 0 12px;border-top:1px solid var(--line);padding-top:18px}
+.episodes-area.highlight .season-head{animation:epPulse 1.5s ease}
+@keyframes epPulse{0%,100%{background:transparent}30%{background:#e11d3526}}
+.season-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:24px 0 12px;border-top:1px solid var(--line);padding-top:18px;border-radius:8px}
 .season-head h3{font-size:15px;margin:0}
 .season-tabs{display:flex;gap:7px;flex-wrap:wrap}
 .season-tabs button{border:1px solid #ffffff20;background:#ffffff08;color:#c9cdd6;border-radius:5px;padding:7px 12px;font-size:10px}
