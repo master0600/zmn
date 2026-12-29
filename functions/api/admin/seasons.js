@@ -47,6 +47,9 @@ export async function onRequestDelete({ request, env }) {
   const current = await env.DB.prepare('SELECT id FROM seasons WHERE id=?').bind(seasonId).first();
   if (!current) return fail('الموسم غير موجود', 404);
   const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM episodes WHERE season_id=?').bind(seasonId).first();
-  await env.DB.prepare('DELETE FROM seasons WHERE id=?').bind(seasonId).run();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM comments WHERE episode_id IN (SELECT id FROM episodes WHERE season_id=?)').bind(seasonId),
+    env.DB.prepare('DELETE FROM seasons WHERE id=?').bind(seasonId)
+  ]);
   return json({ ok: true, deleted_episodes: Number(count?.total || 0) });
 }

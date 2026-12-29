@@ -289,9 +289,12 @@ footer img.brand-mark{width:32px;height:32px}
   .episode-player-wrap,.episode-player-wrap.portrait-embed{border-radius:8px;max-height:56vh}
 }
 
-/* Egyst-style embed stage: always exactly 16:9 and centered, never portrait or stretched */
-.episode-player-wrap,.episode-player-wrap.portrait-embed{width:min(1100px,100%,calc(70vh * 16 / 9));max-height:none;aspect-ratio:16/9}
-@media(max-width:760px){.episode-player-wrap,.episode-player-wrap.portrait-embed{width:min(100%,calc(56vh * 16 / 9));max-height:none}}
+/* Egyst-style embed stage: always exactly 16:9 and centered, never portrait or stretched;
+   direct video files keep their saved aspect ratio inside the height cap above */
+.episode-player-wrap.is-embed,.episode-player-wrap.portrait-embed{width:min(1100px,100%,calc(70vh * 16 / 9));max-height:none;aspect-ratio:16/9}
+/* direct (non-embed) video files: honor saved dimensions but never exceed the height caps above */
+.episode-player-wrap:not(.is-embed):not(.portrait-embed){max-height:70vh}
+@media(max-width:760px){.episode-player-wrap.is-embed,.episode-player-wrap.portrait-embed{width:min(100%,calc(56vh * 16 / 9));max-height:none}.episode-player-wrap:not(.is-embed):not(.portrait-embed){max-height:56vh}}
 
 /* Live search suggestions & appearance polish */
 .search-box{position:relative;transition:border-color .2s,background .2s}

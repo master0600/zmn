@@ -17,7 +17,8 @@ export async function onRequestGet({ request, env }) {
   const genre = (url.searchParams.get('genre') || '').trim().slice(0, 40);
   const categoryId = (url.searchParams.get('category_id') || '').trim().slice(0, 80);
   const year = Number(url.searchParams.get('year')) || 0;
-  const sort = SORTS[url.searchParams.get('sort')] ? url.searchParams.get('sort') : 'latest';
+  const requestedSort = url.searchParams.get('sort');
+  const sort = Object.hasOwn(SORTS, requestedSort) ? requestedSort : 'latest';
   const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit')) || 60));
   const offset = Math.max(0, Math.min(1000, Number(url.searchParams.get('offset')) || 0));
 

@@ -55,6 +55,10 @@ export async function onRequestDelete({ request, env }) {
   if (denied) return denied;
   let d;
   try { d = await request.json(); } catch { return fail('بيانات الطلب غير صالحة'); }
-  await env.DB.prepare('DELETE FROM episodes WHERE id=?').bind(clean(d.id, 80)).run();
+  const episodeId = clean(d.id, 80);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM comments WHERE episode_id=?').bind(episodeId),
+    env.DB.prepare('DELETE FROM episodes WHERE id=?').bind(episodeId)
+  ]);
   return json({ ok: true });
 }
