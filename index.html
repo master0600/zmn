@@ -120,26 +120,30 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Ad units:
-     - Popunder (aarems /1) — skipped on home ("/") so it doesn't open a hidden ad tab on the main page.
+<!-- Ad units (skipped entirely on the admin panel):
+     - Popunder (aarems /1) — loads ONLY on episode/viewing pages (/episode/*). It
+       opens a hidden "behind-tab" pop-up after a user interaction, so it must be
+       an in-flow script at the end of body (body must exist when it binds clicks).
      - Native banner (bancadeltempoidea /21) — renders into the container below.
-     - 160x300 iframe unit (bancadeltempoidea /22, key 747b4ca7...) — classic IAB sidebar ad.
-     Skipped entirely on the admin panel. -->
+     - 160x300 iframe unit (bancadeltempoidea /22, key 747b4ca7...) — classic IAB ad. -->
 <script>
 (function(){
   if(location.pathname.indexOf('/admin')===0)return;
   var add=function(src,attrs){var s=document.createElement('script');
     if(attrs)Object.keys(attrs).forEach(function(k){s.setAttribute(k,attrs[k]);});
     s.src=src;document.head.appendChild(s);};
-  // Popunder only on episode/viewing pages, never on the homepage or general browsing
-  if(/^\/episode\//.test(location.pathname)){
-    add('https://aarems.org/1/c2d3d75ffe9d1bfb96682bf696c73938',{ 'data-cfasync':'false' });
-  }
   // Native banner
   add('https://bancadeltempoidea.org/21/5012d9e236fcd62aea0ef7b821afb940',{ 'data-cfasync':'false','fetchpriority':'high' });
   // 160x300 iframe unit (needs atOptions defined before the loader)
   window.atOptions={key:'747b4ca7a9655e7f6d2d7253a5e1343b',format:'iframe',height:300,width:160,params:{}};
   add('https://bancadeltempoidea.org/22/747b4ca7a9655e7f6d2d7253a5e1343b',{ 'data-cfasync':'false' });
+  // Popunder only on episode pages — appended at end of body so document.body exists.
+  if(/^\/episode\//.test(location.pathname)){
+    var p=document.createElement('script');
+    p.setAttribute('data-cfasync','false');
+    p.src='https://aarems.org/1/c2d3d75ffe9d1bfb96682bf696c73938';
+    document.body.appendChild(p);
+  }
 })();
 </script>
 <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
