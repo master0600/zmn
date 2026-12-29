@@ -27,7 +27,7 @@ export async function onRequestGet({ request, env }) {
       GROUP BY page_path ORDER BY visits DESC LIMIT 10`).all()),
     env.DB.prepare(`SELECT c.id,c.title,c.type,
       ROUND(COALESCE((SELECT AVG(er.score) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
-                     (SELECT AVG(r.score) FROM ratings r WHERE r.content_id=c.id)),0),1) average_rating,
+                     (SELECT AVG(r.score) FROM ratings r WHERE r.content_id=c.id),0),1) average_rating,
       MAX((SELECT COUNT(*) FROM episode_ratings er JOIN episodes e ON e.id=er.episode_id JOIN seasons s ON s.id=e.season_id WHERE s.content_id=c.id),
           (SELECT COUNT(*) FROM ratings r WHERE r.content_id=c.id)) ratings_count
       FROM content c WHERE c.status='published' AND c.type<>'trailer'
