@@ -121,9 +121,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Ad units (skipped entirely on the admin panel):
-     - Popunder (aarems /1) — loads ONLY on episode/viewing pages (/episode/*). It
-       opens a hidden "behind-tab" pop-up after a user interaction, so it must be
-       an in-flow script at the end of body (body must exist when it binds clicks).
+     - Popunder (aarems /1) — loads on EVERY episode URL (/episode, /episode/*),
+       including client-side navigation between episodes. It opens a hidden
+       "behind-tab" pop-up after a real user click, so it is injected in-flow at
+       the end of body, with aarems' own pp_* frequency cookies cleared per episode.
      - Native banner (bancadeltempoidea /21) — renders into the container below.
      - 160x300 iframe unit (bancadeltempoidea /22, key 747b4ca7...) — classic IAB ad. -->
 <script>
@@ -137,13 +138,35 @@
   // 160x300 iframe unit (needs atOptions defined before the loader)
   window.atOptions={key:'747b4ca7a9655e7f6d2d7253a5e1343b',format:'iframe',height:300,width:160,params:{}};
   add('https://bancadeltempoidea.org/22/747b4ca7a9655e7f6d2d7253a5e1343b',{ 'data-cfasync':'false' });
-  // Popunder only on episode pages — appended at end of body so document.body exists.
-  if(/^\/episode\//.test(location.pathname)){
-    var p=document.createElement('script');
-    p.setAttribute('data-cfasync','false');
-    p.src='https://aarems.org/1/c2d3d75ffe9d1bfb96682bf696c73938';
-    document.body.appendChild(p);
+  // Popunder on every /episode* URL, including SPA navigation (history.pushState/popstate).
+  var POP_SRC='https://aarems.org/1/c2d3d75ffe9d1bfb96682bf696c73938';
+  var POP_KEY='c2d3d75ffe9d1bfb96682bf696c73938';
+  var popTag=null,popEpisode='';
+  function clearPopCaps(){
+    document.cookie.split(';').forEach(function(c){
+      var k=c.split('=')[0].trim();
+      if(/^pp_/.test(k)||k.indexOf(POP_KEY)>=0)document.cookie=k+'=;path=/;max-age=0';
+    });
   }
+  function syncPopunder(){
+    var ep=/^\/episode(?:\/|$)/.test(location.pathname)?location.pathname+location.search:'';
+    if(ep===popEpisode)return;
+    popEpisode=ep;
+    if(popTag&&popTag.parentNode)popTag.parentNode.removeChild(popTag);
+    popTag=null;
+    if(!ep)return;
+    clearPopCaps();
+    delete window.uuid; // aarems duplicate-init guard — allow fresh init per episode
+    popTag=document.createElement('script');
+    popTag.setAttribute('data-cfasync','false');
+    popTag.src=POP_SRC;
+    document.body.appendChild(popTag);
+  }
+  syncPopunder();
+  var push=history.pushState,replace=history.replaceState;
+  history.pushState=function(){push.apply(history,arguments);syncPopunder();};
+  history.replaceState=function(){replace.apply(history,arguments);syncPopunder();};
+  window.addEventListener('popstate',syncPopunder);
 })();
 </script>
 <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
