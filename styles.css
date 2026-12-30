@@ -347,4 +347,8 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-slot-160{width:100%;display:flex;justify-content:center;align-items:flex-start}
 .ad-slot-160:empty{display:none}
 .ad-slot-160 iframe{display:block;max-width:100%;border:0;border-radius:8px;background:#0d1018;box-shadow:0 10px 30px #0007}
+/* 468x60 leaderboard: framed, centered, inside the ad section */
+.ad-slot-leaderboard{width:100%;display:flex;justify-content:center;align-items:center}
+.ad-slot-leaderboard:empty{display:none}
+.ad-slot-leaderboard iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018;box-shadow:0 8px 24px #0006}
 @media(max-width:600px){.ads-section{margin-top:24px;padding:0 10px}.ads-section .ad-slot-native{padding:10px}}

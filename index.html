@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=12">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=13">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -93,6 +93,7 @@
   <div class="ads-label">إعلان · ADVERTISEMENT</div>
   <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
   <div class="ad-slot-160" id="atIframeSlot"></div>
+  <div class="ad-slot-leaderboard" id="leaderboardIframeSlot"></div>
 </section>
 
 <footer>
@@ -183,13 +184,27 @@
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/747b4ca7a9655e7f6d2d7253a5e1343b"></script>
 <script>
+  atOptions = {
+    'key' : '05b1252beb063876d806e44f658cc142',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bancadeltempoidea.org/22/05b1252beb063876d806e44f658cc142"></script>
+<script>
 /* Keep the 160x300 ad neatly inside the ad section instead of floating on body */
 (function(){
   var slot=document.getElementById('atIframeSlot');
-  if(!slot)return;
+  var slot2=document.getElementById('leaderboardIframeSlot');
+  if(!slot&&(!slot2||true))return;
   function place(){
     document.querySelectorAll('body > iframe[width="160"][height="300"]').forEach(function(f){
-      if(f.parentNode!==slot)slot.appendChild(f);
+      if(slot&&f.parentNode!==slot)slot.appendChild(f);
+    });
+    document.querySelectorAll('body > iframe[width="468"][height="60"]').forEach(function(f){
+      if(slot2&&f.parentNode!==slot2)slot2.appendChild(f);
     });
   }
   place();
