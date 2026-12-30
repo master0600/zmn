@@ -41,6 +41,7 @@
 <div class="guest-banner" id="guestBanner"><span>🔒 <span data-t="guestBanner">سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك</span></span><button class="btn btn-primary" id="guestLoginBtn" data-t="loginAction">تسجيل الدخول</button></div>
 <section class="shelf" id="continueShelf" hidden><div class="shelf-head"><div><span class="eyebrow small">YOUR JOURNEY</span><h2 data-t="continue">تابع المشاهدة</h2></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="continueCards"></div></section>
 <section class="shelf" id="movies"><div class="shelf-head"><div><span class="eyebrow small">TOP RATED</span><h2 id="topMoviesTitle" data-t="topRated">أعلى 10 أعمال تقييماً</h2><p id="topMoviesSubtitle" data-t="topRatedSub">الأعمال الأعلى تقييماً من مستخدمي زَمَن</p></div><a href="/browse?sort=rating" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="trendingCards"></div></section>
+<div class="ad-leaderboard-band" aria-label="إعلان"><div class="ad-leaderboard-slot" id="leaderboardIframeSlot"></div></div>
 <section class="shelf" id="series" data-site-section="series"><div class="shelf-head"><div><span class="eyebrow small">LONG FORM STORIES</span><h2 data-t="series">مسلسلات تستحق وقتك</h2><p data-t="seriesSub">رحلات لا تنتهي بحلقة واحدة</p></div><a href="/series?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="seriesCards"></div></section>
 
 
@@ -92,9 +93,8 @@
 <section class="ads-section" id="adsSection" aria-label="إعلانات">
   <div class="ads-label">إعلان · ADVERTISEMENT</div>
   <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
-  <div class="ad-slot-160" id="atIframeSlot"></div>
-  <div class="ad-slot-leaderboard" id="leaderboardIframeSlot"></div>
 </section>
+<aside class="ad-rail" aria-label="إعلان جانبي"><div id="atIframeSlot"></div></aside>
 
 <footer>
 <a class="brand" href="/" data-link><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><span class="brand-word">زَمَن<span class="brand-en">ZMN</span></span></a>
@@ -194,17 +194,17 @@
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/05b1252beb063876d806e44f658cc142"></script>
 <script>
-/* Keep the 160x300 ad neatly inside the ad section instead of floating on body */
+/* Keep the 160x300 and 468x60 ads neatly inside their slots instead of floating on body */
 (function(){
-  var slot=document.getElementById('atIframeSlot');
-  var slot2=document.getElementById('leaderboardIframeSlot');
-  if(!slot&&(!slot2||true))return;
+  var slot160=document.getElementById('atIframeSlot');
+  var slot468=document.getElementById('leaderboardIframeSlot');
+  if(!slot160&&!slot468)return;
   function place(){
     document.querySelectorAll('body > iframe[width="160"][height="300"]').forEach(function(f){
-      if(slot&&f.parentNode!==slot)slot.appendChild(f);
+      if(slot160&&f.parentNode!==slot160)slot160.appendChild(f);
     });
     document.querySelectorAll('body > iframe[width="468"][height="60"]').forEach(function(f){
-      if(slot2&&f.parentNode!==slot2)slot2.appendChild(f);
+      if(slot468&&f.parentNode!==slot468)slot468.appendChild(f);
     });
   }
   place();
