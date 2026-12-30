@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=16">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=17">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -241,10 +241,16 @@
       if(!slot)return;
       var r=slot.getBoundingClientRect();
       if(r.width<10||r.height<10)return; // inactive view
-      var w=f.offsetWidth||Number(f.getAttribute('width'));
-      var h=f.offsetHeight||Number(f.getAttribute('height'));
-      f.style.left=Math.round(r.left+window.scrollX+(r.width-w)/2)+'px';
-      f.style.top=Math.round(r.top+window.scrollY+(r.height-h)/2)+'px';
+      var aw=Number(f.getAttribute('width'))||f.offsetWidth||468;
+      var ah=Number(f.getAttribute('height'))||f.offsetHeight||60;
+      /* Scale wide ads (e.g. 468x60) down to their slot on phones so they never
+         overflow the viewport or shift an RTL page sideways. */
+      var scale=Math.min(1,(r.width-2)/aw);
+      var dw=aw*scale,dh=ah*scale;
+      if(scale<0.999){f.style.transform='scale('+scale.toFixed(4)+')';f.style.transformOrigin='top left';}
+      else{f.style.transform='none';f.style.transformOrigin='';}
+      f.style.left=Math.round(r.left+window.scrollX+(r.width-dw)/2)+'px';
+      f.style.top=Math.round(r.top+window.scrollY+(r.height-dh)/2)+'px';
     });
   }
   window.__zmnPlaceAds=place;
