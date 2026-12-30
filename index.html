@@ -238,7 +238,19 @@
   }
   place();
   window.__zmnReplaceAds=place;
-  new MutationObserver(place).observe(document.body,{childList:true});
+  // Move iframes only when they appear in the DOM; the ad network fills each iframe's src
+  // after it is placed, so re-moving on every mutation would interrupt the fill.
+  new MutationObserver(function(muts){
+    var need=false;
+    muts.forEach(function(m){
+      if(m.addedNodes&&m.addedNodes.length){
+        m.addedNodes.forEach(function(n){
+          if(n.nodeType===1&&(n.tagName==='IFRAME'||(n.querySelector&&n.querySelector('iframe[width]'))))need=true;
+        });
+      }
+    });
+    if(need)place();
+  }).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('popstate',place);
 })();
 </script>
