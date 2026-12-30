@@ -491,8 +491,6 @@ function route(){
     renderAll();
   }
   trackPage();
-  // Re-place ad iframes into the newly-active view's slots after SPA navigation
-  setTimeout(function(){window.__zmnReplaceAds&&window.__zmnReplaceAds();},30);
 }
 async function fetchBrowse(loadMore=false){
   state.browseOffset=loadMore?state.browseOffset+24:0;
