@@ -2,6 +2,55 @@
 export const fail = (message, status = 400) => json({ error: message }, status);
 export const id = () => crypto.randomUUID();
 export const clean = (v, max = 500) => String(v ?? '').trim().slice(0, max);
+const schemaReady = new Map();
+export async function ensureColumn(env, table, column, declaration) {
+  const key = `${table}.${column}`;
+  if (schemaReady.has(key)) return;
+  try {
+    await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${declaration}`).run();
+  } catch (e) {
+    if (!/duplicate column name/i.test(String(e?.message || e))) throw e;
+  }
+  schemaReady.set(key, true);
+}
+export async function ensureServersSchema(env) {
+  await Promise.all([
+    ensureColumn(env, 'episodes', 'servers', "TEXT NOT NULL DEFAULT '[]'"),
+    ensureColumn(env, 'content', 'servers', "TEXT NOT NULL DEFAULT '[]'")
+  ]);
+}
+export function parseServers(raw) {
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter(x => x && typeof x === 'object' && typeof x.name === 'string' && typeof x.url === 'string' && /^https:\/\//i.test(x.url))
+      .map(x => ({ name: clean(x.name, 60), url: clean(x.url, 2000), primary: Boolean(x.primary) }))
+      .slice(0, 10);
+  } catch { return []; }
+}
+export function normalizeServers(input, fallbackUrl = '') {
+  const raw = typeof input === 'string' ? (() => { try { return JSON.parse(input); } catch { return []; } })() : input;
+  const list = Array.isArray(raw) ? raw : [];
+  const servers = [];
+  let primaryUrl = null;
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const name = clean(item.name, 60), url = clean(item.url, 2000);
+    if (!name || !url) continue;
+    if (!/^https:\/\//i.test(url)) return { error: 'يجب أن يبدأ رابط كل سيرفر بـ HTTPS' };
+    if (item.primary && !primaryUrl) primaryUrl = url;
+    if (!servers.some(s => s.url === url)) servers.push({ name, url, primary: false });
+    if (servers.length >= 10) break;
+  }
+  if (!servers.length && fallbackUrl && /^https:\/\//i.test(fallbackUrl)) {
+    return { servers: [{ name: 'السيرفر الرئيسي', url: clean(fallbackUrl, 2000), primary: true }] };
+  }
+  if (!servers.length) return { servers: [] };
+  const pi = Math.max(0, servers.findIndex(s => s.url === primaryUrl));
+  servers[pi].primary = true;
+  return { servers };
+}
 export const hash = async (value) => {
   const bytes = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest('SHA-256', bytes);

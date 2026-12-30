@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=19">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=20">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -80,6 +80,8 @@
 </div></div>
 <div class="page-shell episode-body">
 <div class="ad-band ad-band-320" id="s320EpisodeSlot" aria-label="إعلان"></div>
+<div class="server-bar" id="episodeServerBar" hidden></div>
+<div class="player-status" id="episodePlayerStatus" hidden></div>
 <div class="episode-player-wrap is-embed"><div id="episodePlayerMount"></div><div class="episode-lock" id="episodeLock" hidden>🔒 <span data-t="loginToWatch">سجّل الدخول لمشاهدة هذا المحتوى</span> <button class="btn btn-primary" id="episodeLoginBtn">دخول</button></div></div>
 <div class="episode-nav-row"><button class="btn btn-secondary" id="prevEpisodeBtn" hidden>⟵ <span data-t="prevEpisode">الحلقة السابقة</span></button><button class="btn btn-secondary" id="allEpisodesBtn" data-t="allEpisodes">كل الحلقات</span></button><button class="btn btn-secondary" type="button" data-report-issue>⚑ الإبلاغ عن مشكلة</button><button type="button" class="btn btn-primary episode-download-link" id="episodeDownloadBtn" data-t="downloadEpisode" hidden>⬇ تحميل الحلقة</button><button class="btn btn-secondary" id="nextEpisodeBtn" hidden><span data-t="nextEpisode">الحلقة التالية</span> ⟶</button></div>
 <section class="rating-panel"><div class="rating-panel-head"><div><span class="eyebrow small">RATE THIS EPISODE</span><h2 data-t="rateEpisode">قيّم هذه الحلقة</h2></div><div class="rating-summary" id="episodeRatingAverage">—</div></div>
@@ -116,7 +118,7 @@
 <section class="related-area" id="detailRelated" hidden><h3 data-t="related">قد يعجبك أيضاً</h3><div class="poster-row" id="relatedCards"></div></section>
 </div></article></div>
 
-<div class="modal player-modal" id="playerModal" aria-hidden="true"><div class="modal-scrim" data-close></div><div class="player-dialog"><button class="close-btn" data-close>×</button><div id="playerMount"></div><div class="player-bar"><span id="playerTitle"></span></div><div class="player-note" id="playerNote">شاهد المحتوى الذي تملك حق عرضه أو المقطع الرسمي.</div></div></div>
+<div class="modal player-modal" id="playerModal" aria-hidden="true"><div class="modal-scrim" data-close></div><div class="player-dialog"><button class="close-btn" data-close>×</button><div class="server-bar" id="modalServerBar" hidden></div><div class="player-status" id="modalPlayerStatus" hidden></div><div id="playerMount"></div><div class="player-bar"><span id="playerTitle"></span></div><div class="player-note" id="playerNote">شاهد المحتوى الذي تملك حق عرضه أو المقطع الرسمي.</div></div></div>
 
 <div class="modal auth-modal" id="authModal" aria-hidden="true"><div class="modal-scrim" data-close></div><section class="auth-dialog"><button class="close-btn" data-close>×</button><div class="auth-logo"><img class="brand-mark" src="/assets/logo.png" alt="زَمَن"><b>زَمَن <small>ZMN</small></b></div><div class="auth-hint" id="authHint" hidden></div><div class="auth-tabs"><button class="selected" data-auth-tab="login">تسجيل الدخول</button><button data-auth-tab="register">إنشاء حساب</button><button data-auth-tab="recover">استعادة كلمة المرور</button></div><form id="loginForm" class="auth-form"><label>البريد أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required minlength="10"></label><button class="btn btn-primary" type="submit">دخول إلى زَمَن</button></form><form id="registerForm" class="auth-form" hidden><label>اسم المستخدم<input name="username" autocomplete="username" required minlength="3" maxlength="24"></label><label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="new-password" required minlength="10"></label><button class="btn btn-primary" type="submit">إنشاء حساب</button></form><form id="recoverForm" class="auth-form" hidden><label>البريد الإلكتروني أو اسم المستخدم<input name="login" autocomplete="username" required maxlength="160"></label><p class="auth-foot">سيتم إنشاء رابط استعادة صالح لمدة 24 ساعة، ويمكن لمدير المنصة إرساله إليك.</p><button class="btn btn-primary" type="submit">طلب رابط الاستعادة</button></form><p class="auth-foot">بإنشاء حساب، أنت توافق على استخدام المنصة وفق القواعد وسياسة الخصوصية.</p></section></div>
 
@@ -264,5 +266,5 @@
   else boot();
 })();
 </script>
-<script src="/app.js?v=13" defer></script>
+<script src="/app.js?v=14" defer></script>
 </body></html>

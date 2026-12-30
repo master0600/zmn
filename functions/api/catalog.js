@@ -1,4 +1,4 @@
-import { json, publicContent } from './_shared.js';
+import { json, publicContent, ensureServersSchema } from './_shared.js';
 
 const TYPES = ['movie', 'series', 'anime', 'trailer'];
 const SORTS = {
@@ -11,6 +11,7 @@ const SORTS = {
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ items: [], total: 0 });
+  await ensureServersSchema(env);
   const url = new URL(request.url);
   const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
   const types = (url.searchParams.get('type') || '').split(',').map(s => s.trim()).filter(t => TYPES.includes(t));
@@ -45,6 +46,6 @@ export async function onRequestGet({ request, env }) {
     env.DB.prepare(`${publicContent} WHERE ${where} ORDER BY ${SORTS[sort]} LIMIT ? OFFSET ?`).bind(...args, limit, offset).all(),
     env.DB.prepare(`SELECT COUNT(*) AS total FROM content c WHERE ${where}`).bind(...args).first()
   ]);
-  const items = (rows.results || []).map(({ video_url, ...rest }) => rest);
+  const items = (rows.results || []).map(({ video_url, servers, ...rest }) => rest);
   return json({ items, total: count?.total || 0, limit, offset });
 }

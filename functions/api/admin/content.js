@@ -1,16 +1,17 @@
-import { json, fail, requireAdmin, clean, id } from '../_shared.js';
-const fields = ['id', 'title', 'title_en', 'year', 'type', 'genre', 'rating', 'duration', 'poster', 'backdrop', 'video_url', 'video_kind', 'description', 'description_en', 'featured', 'status', 'coming_soon'];
+import { json, fail, requireAdmin, clean, id, ensureServersSchema, parseServers, normalizeServers } from '../_shared.js';
+const fields = ['id', 'title', 'title_en', 'year', 'type', 'genre', 'rating', 'duration', 'poster', 'backdrop', 'video_url', 'servers', 'video_kind', 'description', 'description_en', 'featured', 'status', 'coming_soon'];
 
 export async function onRequestGet({ request, env }) {
   const denied = requireAdmin(request, env);
   if (denied) return denied;
+  await ensureServersSchema(env);
   const r = await env.DB.prepare(`SELECT c.*,cc.category_id
     FROM content c LEFT JOIN content_categories cc ON cc.content_id=c.id
     ORDER BY c.updated_at DESC,c.created_at DESC`).all();
   const items = new Map();
   for (const row of r.results || []) {
     const { category_id: categoryId, ...item } = row;
-    if (!items.has(item.id)) items.set(item.id, { ...item, category_ids: [] });
+    if (!items.has(item.id)) items.set(item.id, { ...item, servers: parseServers(item.servers), category_ids: [] });
     if (categoryId) items.get(item.id).category_ids.push(categoryId);
   }
   return json({ items: [...items.values()] });
@@ -44,6 +45,11 @@ export async function onRequestPost({ request, env }) {
   const categoryIds = [...new Set((hasCategorySelection ? d.category_ids : []).map(x => clean(x, 80)).filter(Boolean))].slice(0, 40);
   if (!data.title) return fail('عنوان العمل مطلوب');
   if (data.video_url && !/^https:\/\//i.test(data.video_url)) return fail('يجب أن يبدأ رابط الفيديو بـ HTTPS');
+  const sv = normalizeServers(d.servers, data.video_url);
+  if (sv.error) return fail(sv.error);
+  data.servers = JSON.stringify(sv.servers);
+  data.video_url = (sv.servers.find(s => s.primary) || sv.servers[0])?.url || '';
+  await ensureServersSchema(env);
   if (data.poster && !/^https:\/\//i.test(data.poster)) return fail('يجب أن يبدأ رابط الملصق بـ HTTPS');
   if (data.backdrop && !/^https:\/\//i.test(data.backdrop)) return fail('يجب أن تبدأ صورة الخلفية بـ HTTPS');
 

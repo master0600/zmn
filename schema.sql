@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS content (
  id TEXT PRIMARY KEY, title TEXT NOT NULL, title_en TEXT DEFAULT '', year INTEGER DEFAULT 2026,
  type TEXT NOT NULL CHECK(type IN ('movie','series','anime','trailer')),
  genre TEXT DEFAULT '', rating TEXT DEFAULT '', duration TEXT DEFAULT '',
- poster TEXT DEFAULT '', backdrop TEXT DEFAULT '', video_url TEXT DEFAULT '',
+ poster TEXT DEFAULT '', backdrop TEXT DEFAULT '', video_url TEXT DEFAULT '', servers TEXT NOT NULL DEFAULT '[]',
  video_kind TEXT NOT NULL DEFAULT 'trailer' CHECK(video_kind IN ('licensed','trailer','external')),
  description TEXT DEFAULT '', description_en TEXT DEFAULT '', featured INTEGER DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','draft','hidden')), coming_soon INTEGER NOT NULL DEFAULT 0,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS seasons (
 CREATE TABLE IF NOT EXISTS episodes (
  id TEXT PRIMARY KEY, season_id TEXT NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
  episode_number INTEGER NOT NULL, title TEXT NOT NULL, description TEXT DEFAULT '',
- duration TEXT DEFAULT '', video_url TEXT DEFAULT '', download_url TEXT DEFAULT '', video_width INTEGER NOT NULL DEFAULT 640, video_height INTEGER NOT NULL DEFAULT 360, video_kind TEXT DEFAULT 'licensed',
+ duration TEXT DEFAULT '', video_url TEXT DEFAULT '', download_url TEXT DEFAULT '', servers TEXT NOT NULL DEFAULT '[]', video_width INTEGER NOT NULL DEFAULT 640, video_height INTEGER NOT NULL DEFAULT 360, video_kind TEXT DEFAULT 'licensed',
  UNIQUE(season_id,episode_number)
 );
 CREATE TABLE IF NOT EXISTS watchlist (

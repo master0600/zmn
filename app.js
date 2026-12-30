@@ -51,7 +51,7 @@ async function api(path,opts={}){
 }
 function openModal(el){el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeModal(el){el.classList.remove('open');el.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').innerHTML='';}
+function closeAll(){$$('.modal.open').forEach(closeModal);$('#playerMount').innerHTML='';$('#modalServerBar').hidden=true;$('#modalPlayerStatus').hidden=true;}
 function openReportModal(){const f=$('#reportForm'),episode=currentRoute.view==='episode'?state.episodeData:null,content=episode?.content||( $('#detailsModal').classList.contains('open')?state.active:null);f.reset();f.elements.content_id.value=content?.id||'';f.elements.episode_id.value=episode?.episode.id||'';f.elements.page_path.value=location.pathname;openModal($('#reportModal'))}
 
 /* ---------- Initial load ---------- */
@@ -445,7 +445,7 @@ function go(url){
 }
 function route(){
   closeAll();
-  if(parseRoute().view!=='episode')$('#episodePlayerMount').innerHTML='';
+  if(parseRoute().view!=='episode'){$('#episodePlayerMount').innerHTML='';$('#episodeServerBar').hidden=true;$('#episodePlayerStatus').hidden=true;}
   currentRoute=parseRoute();
   const home=$('#homeView'),browse=$('#browseView'),episode=$('#episodeView');
   home.hidden=currentRoute.view!=='home';
@@ -639,11 +639,6 @@ async function loadEpisode(epid){
     if(currentRoute.view!=='episode'||currentRoute.episodeId!==epid)return;
     state.episodeData=d;state.active=d.content;state.currentEpisodeId=epid;
     const ep=d.episode,content=d.content;
-    const isVideoFile=/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(ep.video_url||'');
-    const vw=Number(ep.video_width)||0,vh=Number(ep.video_height)||0;
-    // التضمينات (iframe) تظهر دائماً عريضة 16:9 مثل ايجي بيست، حتى لو كانت الأبعاد المحفوظة عمودية
-    playerWrap.classList.toggle('is-embed',!isVideoFile);
-    playerWrap.style.aspectRatio=isVideoFile&&vw>0&&vh>0?`${vw} / ${vh}`:'16 / 9';
     document.title=`${ep.title} — ${content.title} | زَمَن ZMN`;
     $('#episodeBackdrop').style.backgroundImage=content.backdrop||content.poster?`url("${esc(content.backdrop||content.poster)}")`:'none';
     $('#episodeCrumb').innerHTML=`<button type="button" data-open-title="${esc(content.id)}">${esc(content.title)}</button> <span>／</span> ${esc(ep.season_title||`${t('season')} ${ep.season_number}`)} <span>／</span> ${esc(t('episodes'))} ${ep.episode_number}`;
@@ -660,8 +655,11 @@ async function loadEpisode(epid){
     recordView(content.id,epid);
     if(d.canWatch){
       if(state.user){try{localStorage.setItem('zmn_last_ep:'+state.user.id+':'+content.id,epid);}catch{}}
-      mountPlayer($('#episodePlayerMount'),ep.video_url,`${content.title} — ${ep.title}`,content.id,epid);
-    }else{$('#episodeLock').hidden=false;}
+      mountPlayer($('#episodePlayerMount'),ep.video_url,`${content.title} — ${ep.title}`,content.id,epid,{
+        servers:ep.servers,bar:$('#episodeServerBar'),status:$('#episodePlayerStatus'),playerWrap,
+        videoWidth:ep.video_width,videoHeight:ep.video_height
+      });
+    }else{$('#episodeLock').hidden=false;$('#episodeServerBar').hidden=true;$('#episodePlayerStatus').hidden=true;}
     updateDownloadButton();
     const sk='ep:'+epid;
     state.commentCache[sk]=d.comments||[];
@@ -689,34 +687,113 @@ function renderEpisodeComments(){
   renderCommentList(items,$('#episodeCommentList'));
 }
 
-/* ---------- Player (login required) ---------- */
-function mountPlayer(mount,url,title,cid,epid=''){
-  if(!url){mount.innerHTML=`<div class="player-empty">${state.lang==='ar'?'لا يوجد رابط فيديو لهذا المحتوى بعد.':'No video available yet.'}</div>`;return;}
-  const isEmbed=!/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(url);
-  mount.innerHTML=isEmbed
-    ?`<iframe class="episode-embed-iframe" src="${esc(url)}" title="${esc(title||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`
-    :`<video class="episode-video" src="${esc(url)}" controls autoplay playsinline></video>`;
-  if(cid){
-    recordView(cid,epid);
-    recordWatch(cid);
-    const vid=mount.querySelector('video');
-    if(vid){
-      let last=0;
-      vid.addEventListener('timeupdate',()=>{
-        const now=Math.floor(vid.currentTime);
-        if(now-last>=10){
-          last=now;
-          api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});
-          if(now%30<10)recordWatch(cid,now,Math.floor(vid.duration)||0);
-        }
-      });
-      vid.addEventListener('ended',()=>{recordWatch(cid,0,Math.floor(vid.duration)||0);});
-    }
+/* ---------- Player (login required, multi-server with automatic failover) ---------- */
+function normalizeServerList(servers,legacyUrl){
+  const raw=Array.isArray(servers)?servers:[];
+  const list=raw.filter(s=>s&&typeof s.url==='string'&&/^https:\/\//i.test(s.url)&&String(s.name||'').trim())
+    .map(s=>({name:String(s.name).trim().slice(0,60),url:s.url.trim(),primary:Boolean(s.primary)}));
+  if(!list.length&&legacyUrl&&/^https:\/\//i.test(legacyUrl)){
+    list.push({name:state.lang==='ar'?'السيرفر الرئيسي':'Main server',url:legacyUrl,primary:true});
   }
+  const pi=list.findIndex(s=>s.primary);
+  if(pi>0){const [primary]=list.splice(pi,1);list.unshift(primary);}
+  return list;
 }
-function playVideo(url,kind,title,cid){
-  if(!requireLogin(()=>playVideo(url,kind,title,cid)))return;
-  mountPlayer($('#playerMount'),url,title,cid);
+function mountPlayer(mount,url,title,cid,epid='',opts={}){
+  const list=normalizeServerList(opts.servers,url);
+  const bar=opts.bar||null,statusEl=opts.status||null,wrap=opts.playerWrap||null;
+  if(bar){bar.hidden=!list.length;bar.innerHTML='';}
+  if(statusEl){statusEl.hidden=true;statusEl.classList.remove('stopped');statusEl.innerHTML='';}
+  if(!list.length){
+    if(wrap){wrap.classList.add('is-embed');wrap.style.aspectRatio='16 / 9';}
+    mount.innerHTML=`<div class="player-empty">${state.lang==='ar'?'لا يوجد رابط فيديو لهذا المحتوى بعد.':'No video available yet.'}</div>`;
+    return;
+  }
+  let watchdog=null,current=-1,settled=false,stopped=false;
+  const ar=state.lang==='ar';
+  function setStatus(msg,isStopped=false){
+    if(!statusEl)return;
+    if(!msg){statusEl.hidden=true;statusEl.innerHTML='';statusEl.classList.remove('stopped');return;}
+    statusEl.hidden=false;statusEl.classList.toggle('stopped',isStopped);
+    statusEl.innerHTML=`<span>${esc(msg)}</span>`;
+  }
+  function stopAuto(){
+    stopped=true;
+    setStatus(ar?'توقّف التحويل التلقائي بعد آخر سيرفر — اختر سيرفراً آخر يدوياً أو أبلغ عن مشكلة.':'Automatic failover stopped after the last server — choose another server manually or report a problem.',true);
+  }
+  function updateButtons(){
+    if(!bar)return;
+    bar.querySelectorAll('.server-btn[data-server-idx]').forEach((b,i)=>{
+      b.classList.toggle('active',i===current);
+      b.setAttribute('aria-pressed',String(i===current));
+    });
+    const next=bar.querySelector('[data-srv-next]');
+    if(next)next.hidden=current>=list.length-1;
+  }
+  function fail(auto){
+    if(watchdog){clearTimeout(watchdog);watchdog=null;}
+    const next=current+1;
+    if(!auto){setStatus(ar?`تعذّر تشغيل «${list[current].name}» — جرّب سيرفراً آخر.`:`Failed to load "${list[current].name}" — try another server.`,true);return;}
+    if(next<list.length&&!stopped){
+      setStatus(ar?`تعذّر تشغيل «${list[current].name}» — جارٍ التحويل إلى «${list[next].name}»…`:`Could not load "${list[current].name}" — switching to "${list[next].name}"…`);
+      activate(next,true);
+    }else stopAuto();
+  }
+  function activate(i,auto=false){
+    if(watchdog){clearTimeout(watchdog);watchdog=null;}
+    current=i;settled=false;updateButtons();setStatus('');
+    const s=list[i],isVideoFile=/\.(mp4|m4v|webm|ogg|mov|m3u8)(\?|$)/i.test(s.url);
+    if(wrap){
+      const vw=Number(opts.videoWidth)||0,vh=Number(opts.videoHeight)||0;
+      wrap.classList.toggle('is-embed',!isVideoFile);
+      wrap.style.aspectRatio=isVideoFile&&vw>0&&vh>0?`${vw} / ${vh}`:'16 / 9';
+    }
+    mount.innerHTML=isVideoFile
+      ?`<video class="episode-video" src="${esc(s.url)}" controls autoplay playsinline></video>`
+      :`<iframe class="episode-embed-iframe" src="${esc(s.url)}" title="${esc(title||s.name||'ZMN video player')}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+    const ok=()=>{if(settled)return;settled=true;if(watchdog){clearTimeout(watchdog);watchdog=null;}setStatus('');};
+    const bad=()=>{if(settled)return;settled=true;fail(auto);};
+    watchdog=setTimeout(bad,isVideoFile?15000:12000);
+    if(isVideoFile){
+      const vid=mount.querySelector('video');
+      vid.addEventListener('error',bad);
+      vid.addEventListener('loadeddata',ok);
+      vid.addEventListener('playing',ok);
+      if(cid){
+        let last=0;
+        vid.addEventListener('timeupdate',()=>{
+          const now=Math.floor(vid.currentTime);
+          if(now-last>=10){
+            last=now;
+            api('/api/user/history',{method:'POST',body:{content_id:cid,progress_seconds:now,duration_seconds:Math.floor(vid.duration)||0}}).catch(()=>{});
+            if(now%30<10)recordWatch(cid,now,Math.floor(vid.duration)||0);
+          }
+        });
+        vid.addEventListener('ended',()=>{recordWatch(cid,0,Math.floor(vid.duration)||0);});
+      }
+    }else{
+      const frame=mount.querySelector('iframe');
+      frame.addEventListener('load',ok);
+      frame.addEventListener('error',bad);
+    }
+    if(cid){recordView(cid,epid);recordWatch(cid);}
+  }
+  if(bar){
+    bar.innerHTML=list.map((s,i)=>`<button type="button" class="server-btn" data-server-idx="${i}" aria-pressed="false"><span class="srv-dot"></span>${esc(s.name)}</button>`).join('')
+      +`<button type="button" class="server-btn server-next-btn" data-srv-next hidden>${ar?'السيرفر التالي ⟵':'Next server →'}</button>`;
+    bar.onclick=e=>{
+      const nextBtn=e.target.closest('[data-srv-next]');
+      if(nextBtn){stopped=false;if(current+1<list.length)activate(current+1,true);else stopAuto();return;}
+      const b=e.target.closest('[data-server-idx]');
+      if(!b)return;
+      stopped=false;activate(Number(b.dataset.serverIdx),true);
+    };
+  }
+  activate(0,true);
+}
+function playVideo(url,kind,title,cid,servers=[]){
+  if(!requireLogin(()=>playVideo(url,kind,title,cid,servers)))return;
+  mountPlayer($('#playerMount'),url,title,cid,'',{servers,bar:$('#modalServerBar'),status:$('#modalPlayerStatus')});
   $('#playerTitle').textContent=title||'';
   openModal($('#playerModal'));
 }
@@ -738,7 +815,7 @@ function playTitle(cid){
   openDetails(cid).then(()=>{
     const d=state.detailData;if(!d||!d.canWatch)return;
     closeModal($('#detailsModal'));
-    playVideo(d.item.video_url,d.item.video_kind,x.title,cid);
+    playVideo(d.item.video_url,d.item.video_kind,x.title,cid,d.item.servers);
   });
 }
 
