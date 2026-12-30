@@ -245,7 +245,7 @@
       var ah=Number(f.getAttribute('height'))||f.offsetHeight||60;
       /* Scale wide ads (e.g. 468x60) down to their slot on phones so they never
          overflow the viewport or shift an RTL page sideways. */
-      var scale=Math.min(1,(r.width-2)/aw);
+      var scale=r.width>=aw?1:Math.max(0.2,(r.width-2)/aw);
       var dw=aw*scale,dh=ah*scale;
       if(scale<0.999){f.style.transform='scale('+scale.toFixed(4)+')';f.style.transformOrigin='top left';}
       else{f.style.transform='none';f.style.transformOrigin='';}
