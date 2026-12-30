@@ -543,6 +543,9 @@ async function fetchBrowse(loadMore=false){
       catch{items=[];total=0;}
     }
   }
+  // Rescue the browse ad slot before replacing grid HTML (it lives inside the grid)
+  const browseAdSlot=$('#s320BrowseSlot');
+  if(browseAdSlot&&browseAdSlot.parentNode===$('#browseGrid'))$('#browseGrid').after(browseAdSlot);
   if(loadMore){$('#browseGrid').innerHTML+=items.map(x=>card(x)).join('');}
   else{$('#browseGrid').innerHTML=items.map(x=>card(x)).join('')||`<p class="empty-state">${t('noResults')}</p>`;}
   $('#resultsCount').textContent=`${total} ${state.lang==='ar'?'عمل':'titles'}`;

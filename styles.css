@@ -354,7 +354,7 @@ footer img.brand-mark{width:32px;height:32px}
 /* Inline ad bands between content shelves / above results / in episode flow.
    Slots keep their reserved height (never collapse) so the ad network's iframe
    can be aligned exactly over them without being re-parented. */
-.ad-band{margin:22px auto;padding:6px 0;display:flex;justify-content:center;align-items:center}
+.ad-band{width:100%;margin:22px auto;padding:6px 0;display:flex;justify-content:center;align-items:center}
 .ad-band-468{max-width:468px;min-height:72px}
 .ad-band-320{max-width:340px;min-height:62px}
 #s320BrowseSlot{grid-column:1/-1;margin:14px auto}
