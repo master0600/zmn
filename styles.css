@@ -362,7 +362,7 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-band-320 iframe{max-width:320px}
 
 /* 160x300 side rail: fixed on the right from tablet widths up, in-flow on small phones.
-   Body padding reserves space on the right so the fixed rail never covers content. */
+   A right gutter on the content containers keeps the hero full-bleed and clear of the rail. */
 .ad-rail{display:flex;justify-content:center;margin:24px auto;padding:0 16px}
 @media(min-width:760px){
   .ad-rail{position:fixed;right:14px;left:auto;top:50%;transform:translateY(-50%);z-index:40;display:block;margin:0;padding:0}
