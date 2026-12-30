@@ -351,6 +351,12 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-slot-320{width:100%;display:flex;justify-content:center;align-items:center}
 .ad-slot-320:empty{display:none}
 .ad-slot-320 iframe{display:block;max-width:100%;border:0;border-radius:4px;background:#0d1018}
+/* Global top ad band: 468x60 ad, sticky near the top of every page */
+.ad-top-band{max-width:468px;margin:0 auto;padding:10px 0;display:flex;justify-content:center;align-items:center}
+.ad-top-slot{width:468px;max-width:100%;display:flex;justify-content:center}
+.ad-top-slot:empty{min-height:60px}
+.ad-top-band iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018}
+
 /* Centered 468x60 leaderboard band between content shelves */
 .ad-leaderboard-band{max-width:500px;margin:30px auto;display:flex;justify-content:center;align-items:center}
 .ad-leaderboard-band .ad-leaderboard-slot{width:468px;max-width:100%;display:flex;justify-content:center}
