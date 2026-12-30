@@ -212,10 +212,8 @@
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/fb2e21c53c56b470f0ad260777a38ab5"></script>
 <script>
-/* Move the ad-network iframes into their slots ONCE after the network creates + fills
-   them. We do NOT re-move on SPA navigation: re-parenting an iframe mid-load clears its
-   ad content. Each view's slot simply shows the same filled iframes (they live in body
-   and are visible regardless of which <main> is active). */
+/* Wait for each ad iframe to be created AND filled by the network (src != about:blank),
+   then move it into its slot. Moving an unfilled iframe mid-load breaks the fill. */
 (function(){
   if(location.pathname.indexOf('/admin')===0)return;
   var slot160=document.getElementById('atIframeSlot');
@@ -225,30 +223,30 @@
     episode: {lb:'lbEpisodeSlot',  s320:'s320EpisodeSlot'}
   };
   function activeView(){
-    var ep=document.getElementById('episodeView'),browse=document.getElementById('browseView'),home=document.getElementById('homeView');
+    var ep=document.getElementById('episodeView'),browse=document.getElementById('browseView');
     if(ep&&!ep.hidden)return 'episode';
     if(browse&&!browse.hidden)return 'browse';
-    if(home&&!home.hidden)return 'home';
     return 'home';
   }
   function findAd(w,h){return document.querySelector('iframe[width="'+w+'"][height="'+h+'"]');}
-  var placed=false;
-  function place(){
-    if(!slot160||placed)return;
+  function filled(f){return f&&f.src&&f.src!=='about:blank';}
+  var placed160=false,placed468=false,placed320=false;
+  function tick(){
+    if(!slot160)return;
     var s160=findAd('160','300');
     var lb468=findAd('468','60');
     var s320=findAd('320','50');
-    // Move all three only when the current ad has appeared; keep polling until each is placed.
-    var v=views[activeView()];
-    var lbSlot=document.getElementById(v.lb);
-    var s320Slot=document.getElementById(v.s320);
-    if(s160&&s160.parentNode!==slot160)slot160.appendChild(s160);
-    if(lb468&&lbSlot&&lb468.parentNode!==lbSlot)lbSlot.appendChild(lb468);
-    if(s320&&s320Slot&&s320.parentNode!==s320Slot)s320Slot.appendChild(s320);
-    placed=(s160&&lb468&&s320);
-    if(!placed)setTimeout(place,600);
+    if(!placed160&&filled(s160)&&s160.parentNode!==slot160){slot160.appendChild(s160);placed160=true;}
+    if(filled(lb468)||filled(s320)){
+      var v=views[activeView()];
+      var lbSlot=document.getElementById(v.lb);
+      var s320Slot=document.getElementById(v.s320);
+      if(!placed468&&filled(lb468)&&lbSlot&&lb468.parentNode!==lbSlot){lbSlot.appendChild(lb468);placed468=true;}
+      if(!placed320&&filled(s320)&&s320Slot&&s320.parentNode!==s320Slot){s320Slot.appendChild(s320);placed320=true;}
+    }
+    if(!placed160||!placed468||!placed320)setTimeout(tick,700);
   }
-  setTimeout(place,800);
+  setTimeout(tick,400);
 })();
 </script>
 <script src="/app.js?v=11" defer></script>
