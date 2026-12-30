@@ -351,18 +351,19 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-slot-320{width:100%;display:flex;justify-content:center;align-items:center}
 .ad-slot-320:empty{display:none}
 .ad-slot-320 iframe{display:block;max-width:100%;border:0;border-radius:4px;background:#0d1018}
-/* Inline ad bands between content shelves / above results / in episode flow */
-.ad-band{max-width:468px;margin:22px auto;padding:6px 0;display:flex;justify-content:center;align-items:center}
-.ad-band:empty{display:none}
-.ad-band-468{max-width:468px}
-.ad-band-320{max-width:340px}
+/* Inline ad bands between content shelves / above results / in episode flow.
+   Slots keep their reserved height (never collapse) so the ad network's iframe
+   can be aligned exactly over them without being re-parented. */
+.ad-band{margin:22px auto;padding:6px 0;display:flex;justify-content:center;align-items:center}
+.ad-band-468{max-width:468px;min-height:72px}
+.ad-band-320{max-width:340px;min-height:62px}
+#s320BrowseSlot{grid-column:1/-1;margin:14px auto}
 .ad-band iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018}
 .ad-band-320 iframe{max-width:320px}
 
-/* Right-side 160x300 ad rail, sticky while scrolling */
-.ad-rail{position:fixed;inset-inline-end:14px;top:50%;transform:translateY(-50%);z-index:40;display:none}
-@media(min-width:1080px){.ad-rail{display:block}}
-.ad-rail #atIframeSlot{width:160px}
-.ad-rail #atIframeSlot:empty{min-height:300px}
+/* Right-side 160x300 ad rail: fixed on wide screens, in-flow on smaller ones so it is always visible */
+.ad-rail{display:flex;justify-content:center;margin:24px auto;padding:0 16px}
+@media(min-width:1080px){.ad-rail{position:fixed;inset-inline-end:14px;top:50%;transform:translateY(-50%);z-index:40;display:block;margin:0;padding:0}}
+.ad-rail #atIframeSlot{width:160px;min-height:300px;display:flex;justify-content:center;align-items:center}
 .ad-rail iframe{display:block;max-width:160px;border:0;border-radius:8px;background:#0d1018;box-shadow:0 10px 30px #0007}
 @media(max-width:600px){.ads-section{margin-top:24px;padding:0 10px}.ads-section .ad-slot-native{padding:10px}}

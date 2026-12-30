@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=14">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=15">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -176,7 +176,6 @@
 })();
 </script>
 <script>
-(function(){
   atOptions = {
     'key' : '747b4ca7a9655e7f6d2d7253a5e1343b',
     'format' : 'iframe',
@@ -184,11 +183,9 @@
     'width' : 160,
     'params' : {}
   };
-})();
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/747b4ca7a9655e7f6d2d7253a5e1343b"></script>
 <script>
-(function(){
   atOptions = {
     'key' : '05b1252beb063876d806e44f658cc142',
     'format' : 'iframe',
@@ -196,11 +193,9 @@
     'width' : 468,
     'params' : {}
   };
-})();
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/05b1252beb063876d806e44f658cc142"></script>
 <script>
-(function(){
   atOptions = {
     'key' : 'fb2e21c53c56b470f0ad260777a38ab5',
     'format' : 'iframe',
@@ -208,19 +203,20 @@
     'width' : 320,
     'params' : {}
   };
-})();
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/fb2e21c53c56b470f0ad260777a38ab5"></script>
 <script>
-/* Wait for each ad iframe to be created AND filled by the network (src != about:blank),
-   then move it into its slot. Moving an unfilled iframe mid-load breaks the fill. */
+/* The ad network writes its iframes into <body> with src="about:blank" and fills their
+   document asynchronously. Re-parenting an iframe after it is filled wipes the creative,
+   so we NEVER move them: we align each iframe over the active view's reserved ad slot
+   with absolute document coordinates (updated on load, SPA view change and resize). */
 (function(){
   if(location.pathname.indexOf('/admin')===0)return;
-  var slot160=document.getElementById('atIframeSlot');
+  var kinds={'468x60':'lb','320x50':'s320','160x300':'rail'};
   var views={
-    home:    {lb:'lbHomeSlot',     s320:'s320HomeSlot'},
-    browse:  {lb:'lbBrowseSlot',   s320:'s320BrowseSlot'},
-    episode: {lb:'lbEpisodeSlot',  s320:'s320EpisodeSlot'}
+    home:    {lb:'lbHomeSlot',     s320:'s320HomeSlot',     rail:'atIframeSlot'},
+    browse:  {lb:'lbBrowseSlot',   s320:'s320BrowseSlot',   rail:'atIframeSlot'},
+    episode: {lb:'lbEpisodeSlot',  s320:'s320EpisodeSlot',  rail:'atIframeSlot'}
   };
   function activeView(){
     var ep=document.getElementById('episodeView'),browse=document.getElementById('browseView');
@@ -228,26 +224,38 @@
     if(browse&&!browse.hidden)return 'browse';
     return 'home';
   }
-  function findAd(w,h){return document.querySelector('iframe[width="'+w+'"][height="'+h+'"]');}
-  function filled(f){return f&&f.src&&f.src!=='about:blank';}
-  var placed160=false,placed468=false,placed320=false;
-  function tick(){
-    if(!slot160)return;
-    var s160=findAd('160','300');
-    var lb468=findAd('468','60');
-    var s320=findAd('320','50');
-    if(!placed160&&filled(s160)&&s160.parentNode!==slot160){slot160.appendChild(s160);placed160=true;}
-    if(filled(lb468)||filled(s320)){
-      var v=views[activeView()];
-      var lbSlot=document.getElementById(v.lb);
-      var s320Slot=document.getElementById(v.s320);
-      if(!placed468&&filled(lb468)&&lbSlot&&lb468.parentNode!==lbSlot){lbSlot.appendChild(lb468);placed468=true;}
-      if(!placed320&&filled(s320)&&s320Slot&&s320.parentNode!==s320Slot){s320Slot.appendChild(s320);placed320=true;}
-    }
-    if(!placed160||!placed468||!placed320)setTimeout(tick,700);
+  function allAds(){return Array.prototype.slice.call(document.querySelectorAll('iframe[width][height]'));}
+  function prepare(f){
+    if(f.dataset.zmnAd)return;
+    f.dataset.zmnAd='1';
+    f.style.position='absolute';f.style.right='auto';f.style.bottom='auto';
+    f.style.margin='0';f.style.border='0';f.style.zIndex='45';
   }
-  setTimeout(tick,400);
+  function place(){
+    var v=views[activeView()];
+    allAds().forEach(function(f){
+      var kind=kinds[(f.getAttribute('width')||'')+'x'+(f.getAttribute('height')||'')];
+      if(!kind)return;
+      prepare(f);
+      var slot=document.getElementById(v[kind]);
+      if(!slot)return;
+      var r=slot.getBoundingClientRect();
+      if(r.width<10||r.height<10)return; // inactive view
+      var w=f.offsetWidth||Number(f.getAttribute('width'));
+      var h=f.offsetHeight||Number(f.getAttribute('height'));
+      f.style.left=Math.round(r.left+window.scrollX+(r.width-w)/2)+'px';
+      f.style.top=Math.round(r.top+window.scrollY+(r.height-h)/2)+'px';
+    });
+  }
+  window.__zmnPlaceAds=place;
+  var tries=0;
+  function boot(){place();if(++tries<60)setTimeout(boot,300);}
+  window.addEventListener('load',place);
+  window.addEventListener('resize',place);
+  window.addEventListener('popstate',function(){setTimeout(place,40);});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
 })();
 </script>
-<script src="/app.js?v=11" defer></script>
+<script src="/app.js?v=12" defer></script>
 </body></html>

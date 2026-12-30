@@ -491,6 +491,23 @@ function route(){
     renderAll();
   }
   trackPage();
+  // Re-align ad iframes over the newly active view's slots (after content settles too)
+  [40,500,1600,3500].forEach(ms=>setTimeout(()=>{window.__zmnPlaceAds&&window.__zmnPlaceAds();},ms));
+}
+/* Put the 320x50 browse ad directly under the first results row, or right below the
+   empty-state message when there are no results. */
+function placeBrowseAd(){
+  const grid=$('#browseGrid'),slot=$('#s320BrowseSlot');
+  if(!grid||!slot)return;
+  const cards=grid.querySelectorAll('.poster-card');
+  let anchor=null;
+  if(cards.length){
+    const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length||6;
+    anchor=cards[Math.min(cols,cards.length)-1];
+  }else anchor=grid.querySelector('.empty-state');
+  if(anchor)anchor.after(slot);
+  else grid.appendChild(slot);
+  setTimeout(()=>{window.__zmnPlaceAds&&window.__zmnPlaceAds();},60);
 }
 async function fetchBrowse(loadMore=false){
   state.browseOffset=loadMore?state.browseOffset+24:0;
@@ -530,6 +547,7 @@ async function fetchBrowse(loadMore=false){
   else{$('#browseGrid').innerHTML=items.map(x=>card(x)).join('')||`<p class="empty-state">${t('noResults')}</p>`;}
   $('#resultsCount').textContent=`${total} ${state.lang==='ar'?'عمل':'titles'}`;
   $('#loadMoreBtn').hidden=items.length<pageSize||(state.browseOffset+items.length)>=total||Boolean(r.mylist);
+  placeBrowseAd();
 }
 
 /* ---------- Details ---------- */
