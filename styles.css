@@ -385,3 +385,148 @@ footer img.brand-mark{width:32px;height:32px}
 .player-status.stopped button{border-color:#e1264066;background:#e1264020;color:#ffb2bc}
 .player-dialog .server-bar,.player-dialog .player-status{margin:0 0 12px;padding-inline:0}
 @media(max-width:600px){.server-btn{font-size:10px;padding:8px 12px;min-height:40px;flex:1 1 auto}.player-status{font-size:10px}}
+
+/* =====================================================================
+   TopCinema-inspired visual refresh (compact dark cinema portal)
+   Preserves all ZMN ad slots, rail gutter, coming-soon badge and routes.
+   ===================================================================== */
+:root{
+  --bg:#0e1116;--panel:#141921;--panel2:#1a202b;--line:#ffffff14;
+  --muted:#8f97a6;--white:#fff;--red:#ff434c;--red2:#ff5c64;--gold:#ffcb17;
+  --font:'Alexandria',sans-serif;--font-display:'Anton',sans-serif;
+}
+html{scroll-padding-top:90px}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 16% 8%,#ff434c0f,transparent 36%),
+    radial-gradient(circle at 86% 26%,#ffcb1708,transparent 40%),
+    linear-gradient(180deg,#12161e 0,#0e1116 52%,#0a0d12 100%);
+  background-attachment:fixed;
+  color:var(--white);
+}
+.ambient{opacity:.05}
+
+/* Header: compact fixed bar, red/white two-line brand, crisp red nav accent */
+.topbar{height:74px;gap:30px;padding:0 2.5%;background:rgba(14,17,22,.96);border-bottom:1px solid #ffffff12;backdrop-filter:blur(16px)}
+.topbar.scrolled{height:64px;background:#0e1116f7}
+.brand{gap:10px}
+.brand-mark{width:36px;height:38px;border-radius:6px;clip-path:none;background:linear-gradient(145deg,#ff434c,#b71524);box-shadow:0 5px 18px #ff434c38}
+.brand-word{font-size:23px;font-weight:800;color:var(--red);letter-spacing:-.5px;line-height:1}
+.brand-en{font-family:var(--font-display);font-size:9px;letter-spacing:3px;color:#fff;margin-top:4px}
+.main-nav{gap:24px;font-size:12px;color:#c2c8d2}
+.main-nav a:after{background:var(--red);height:2px;bottom:-5px}
+.main-nav a.active,.main-nav a:hover{color:#fff}
+.top-actions .icon-btn,.top-actions .user-chip{background:#ffffff0c;border-color:#ffffff18}
+.search-box{background:#ffffff0c;border-color:#ffffff18}
+.search-box:focus-within{border-color:var(--red)}
+
+/* Buttons: solid red CTAs, yellow hover on secondary "view all" pills */
+.btn{border-radius:7px;padding:11px 18px;font-size:11px}
+.btn-primary{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 20px #ff434c30}
+.btn-primary:hover{background:#ff5c64;border-color:#ff5c64}
+.btn-secondary{background:rgba(255,255,255,.04);border-color:#ffffff1c;color:#e9ebf0}
+.btn-secondary:hover{background:var(--gold);border-color:var(--gold);color:#15171d}
+
+/* Hero: tighter cinematic banner over the dark portal backdrop */
+.hero{height:min(610px,80svh);min-height:510px;background:radial-gradient(ellipse at 70% 32%,#331b23 0,#17161d 38%,#0e1116 78%)}
+.hero-vignette{background:linear-gradient(90deg,#0e1116 0%,rgba(14,17,22,.92) 24%,rgba(14,17,22,.42) 64%,rgba(14,17,22,.12) 100%),linear-gradient(0deg,#0e1116 0%,transparent 40%,#0e111650 100%)}
+.hero-content{top:24%}
+.hero h1{font-size:clamp(42px,5vw,68px);line-height:1.2;letter-spacing:-2px;margin-bottom:14px}
+.hero h1 em,.feature-copy h2 em{color:var(--red)}
+.hero-brandline{color:var(--gold);margin:26px 0 12px;letter-spacing:4px}
+.hero-content>p{font-size:12px;line-height:2}
+.hero-meta span{border-color:#ffffff24;background:#ffffff0d}
+.hero-meta span:first-child{background:var(--red);border-color:var(--red);color:#fff;font-family:var(--font-display);letter-spacing:2px}
+.hero-indicators button.active{background:var(--red)}
+.hero-side-note b{color:var(--gold)}
+.eyebrow{color:#ffd2d5}
+.eyebrow i{background:var(--red);box-shadow:0 0 10px #ff434c80}
+.eyebrow.small{color:var(--gold);font-size:8px;letter-spacing:2px}
+
+/* Intro / guest strip */
+.page-shell{width:97%;max-width:1340px}
+.intro-row{padding:30px 0 24px}
+.intro-row h2{font-size:29px}
+.red-period{color:var(--red)}
+.guest-banner{margin:-6px 0 26px;border-color:#ff434c38;background:linear-gradient(90deg,#ff434c14,#14192100);color:#ffd5d8;border-radius:7px}
+.guest-banner .btn{background:var(--red);border-color:var(--red)}
+
+/* Shelf panels & title boxes inspired by TopCinema's Wide/Aside blocks */
+.shelf{margin:0 0 24px;padding:16px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.045));border:1px solid #ffffff0e}
+.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;padding-bottom:11px;border-bottom:2px solid #ffffff08}
+.shelf-head>div:first-child{position:relative;padding-inline-start:52px;display:flex;flex-direction:column;justify-content:center}
+.shelf-head>div:first-child::before{
+  content:'▶';position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;display:grid;place-items:center;border-radius:6px;
+  border:2px solid #ffffff14;background:linear-gradient(145deg,#ff434c,#a31624);
+  color:#fff;font-size:14px;box-shadow:0 4px 14px #0006;
+}
+#movies .shelf-head>div:first-child::before{content:'★'}
+#series .shelf-head>div:first-child::before{content:'▤'}
+#mylist .shelf-head>div:first-child::before{content:'♥'}
+#continueShelf .shelf-head>div:first-child::before{content:'◷'}
+.shelf-head .eyebrow.small{margin-bottom:3px}
+.shelf-head h2{font-size:18px;font-weight:700;margin:0 0 3px}
+.shelf-head p{font-size:10px}
+.view-all{border:2px solid #ffffff12;padding:6px 12px;border-radius:8px;font-size:10px;font-weight:600;color:#e9ebf0;white-space:nowrap;transition:.25s}
+.view-all:hover{background:var(--gold);border-color:var(--gold);color:#16181d}
+
+/* Poster cards: red rating chip + yellow quality badge, compact cinema grid */
+.poster-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.poster-image-wrap{border-radius:6px;border:1px solid #ffffff14;background:#141821}
+.poster-rating{top:8px;inset-inline-start:8px;background:var(--red);color:#fff;border-radius:4px;padding:4px 7px;font:700 10px Inter}
+.poster-type{bottom:8px;inset-inline-start:8px;background:#0b0e14dc;color:var(--gold);border-radius:4px;padding:4px 7px;font:700 8px Inter;letter-spacing:.6px}
+.poster-title{font-size:12px;margin:8px 0 4px;line-height:1.45}
+.poster-sub{font-size:9px}
+.poster-play{background:var(--red);color:#fff}
+.poster-play.is-soon{background:#333a48;color:#ffd7d9}
+.card-save{background:var(--red)}
+.empty-state{border:1px dashed #ffffff1c;border-radius:6px;background:#ffffff05}
+
+/* Browse & episode surface panels */
+.browse-banner{background:linear-gradient(125deg,#22151c,#0e1116)}
+.browse-banner-glow{background:var(--red);opacity:.14}
+.browse-body{padding-top:22px}
+.filter-bar,.results-meta,.rating-panel,.comment-panel{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.04));border:1px solid #ffffff0e;border-radius:8px}
+.filter-bar{padding:12px 14px}
+.filter-chips button{background:#ffffff0a;border-color:#ffffff18;color:#c9cdd6}
+.filter-chips button.active{background:var(--red);border-color:var(--red);color:#fff}
+.filter-selects select{border-color:#ffffff1c;background:#12161e;color:#e5e7ec}
+.episode-body{padding-top:20px}
+.rating-panel,.comment-panel{padding:16px}
+.star-rating button{color:#ffcb17}
+
+/* Server buttons: TopCinema-style solid red watch-server tiles */
+.server-bar{padding:6px 0 4px;gap:9px}
+.server-btn{background:var(--red);border:1px solid var(--red);border-radius:8px;color:#fff;padding:10px 18px;min-height:42px;font-size:12px;font-weight:700;box-shadow:0 5px 16px #ff434c26}
+.server-btn:hover{background:var(--gold);border-color:var(--gold);color:#16181d;box-shadow:none}
+.server-btn.active{background:linear-gradient(135deg,#ff434c,#c71a29);border-color:var(--gold);outline:2px solid #ffcb1755;outline-offset:2px;color:#fff}
+.player-status{border-color:#ffcb1740;background:#ffcb170d;color:#ffe08a}
+.player-status.stopped{border-color:#ff434c55;background:#ff434c12;color:#ff9ea4}
+
+/* Ads & footer keep exact slot geometry, subtle frame styling */
+.ad-band{margin:18px auto}
+.ad-band iframe,.ad-rail iframe{border-radius:6px}
+.ads-section{border-top:1px solid #ffffff0e;background:#0a0d12}
+.ads-label{color:#7d8594}
+footer{background:#0a0c10;border-top:1px solid #ffffff10;padding:26px 2.5%}
+footer .brand-word{color:var(--red)}
+footer .brand-mark{background:linear-gradient(145deg,#ff434c,#b71524);clip-path:none;border-radius:5px}
+footer a:hover{color:var(--gold)}
+
+@media(max-width:1050px){.poster-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+  .topbar{height:66px;padding:0 3%}
+  .topbar.scrolled{height:60px}
+  .main-nav{top:66px}
+  .hero{height:620px;min-height:560px}
+  .hero h1{font-size:clamp(36px,9vw,54px)}
+  .shelf{padding:12px}
+  .shelf-head{gap:8px}
+  .shelf-head>div:first-child{padding-inline-start:46px}
+  .shelf-head>div:first-child::before{width:36px;height:36px}
+  .view-all{padding:5px 9px;font-size:9px}
+  .poster-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+}
+@media(max-width:520px){.poster-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
