@@ -351,17 +351,13 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-slot-320{width:100%;display:flex;justify-content:center;align-items:center}
 .ad-slot-320:empty{display:none}
 .ad-slot-320 iframe{display:block;max-width:100%;border:0;border-radius:4px;background:#0d1018}
-/* Global top ad band: 468x60 ad, sticky near the top of every page */
-.ad-top-band{max-width:468px;margin:0 auto;padding:10px 0;display:flex;justify-content:center;align-items:center}
-.ad-top-slot{width:468px;max-width:100%;display:flex;justify-content:center}
-.ad-top-slot:empty{min-height:60px}
-.ad-top-band iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018}
-
-/* Centered 468x60 leaderboard band between content shelves */
-.ad-leaderboard-band{max-width:500px;margin:30px auto;display:flex;justify-content:center;align-items:center}
-.ad-leaderboard-band .ad-leaderboard-slot{width:468px;max-width:100%;display:flex;justify-content:center}
-.ad-leaderboard-band .ad-leaderboard-slot:empty{min-height:60px}
-.ad-leaderboard-band iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018}
+/* Inline ad bands between content shelves / above results / in episode flow */
+.ad-band{max-width:468px;margin:22px auto;padding:6px 0;display:flex;justify-content:center;align-items:center}
+.ad-band:empty{display:none}
+.ad-band-468{max-width:468px}
+.ad-band-320{max-width:340px}
+.ad-band iframe{display:block;max-width:100%;border:0;border-radius:6px;background:#0d1018}
+.ad-band-320 iframe{max-width:320px}
 
 /* Right-side 160x300 ad rail, sticky while scrolling */
 .ad-rail{position:fixed;inset-inline-end:14px;top:50%;transform:translateY(-50%);z-index:40;display:none}

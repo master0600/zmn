@@ -28,8 +28,6 @@
 <button class="mobile-menu" id="mobileMenu" aria-label="القائمة">☰</button>
 </div></header>
 
-<div class="ad-top-band" aria-label="إعلان علوي"><div class="ad-top-slot" id="leaderboardIframeSlot"></div></div>
-
 <main id="homeView">
 <section class="hero" id="hero"><div class="hero-backdrop" id="heroBackdrop"></div><div class="hero-vignette"></div><div class="hero-content">
 <div class="eyebrow"><i></i><span data-t="heroEyebrow">حكايات مختارة من زَمَن</span></div>
@@ -43,10 +41,9 @@
 <div class="guest-banner" id="guestBanner"><span>🔒 <span data-t="guestBanner">سجّل الدخول لمشاهدة الأفلام والمسلسلات وحفظ قائمتك</span></span><button class="btn btn-primary" id="guestLoginBtn" data-t="loginAction">تسجيل الدخول</button></div>
 <section class="shelf" id="continueShelf" hidden><div class="shelf-head"><div><span class="eyebrow small">YOUR JOURNEY</span><h2 data-t="continue">تابع المشاهدة</h2></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="continueCards"></div></section>
 <section class="shelf" id="movies"><div class="shelf-head"><div><span class="eyebrow small">TOP RATED</span><h2 id="topMoviesTitle" data-t="topRated">أعلى 10 أعمال تقييماً</h2><p id="topMoviesSubtitle" data-t="topRatedSub">الأعمال الأعلى تقييماً من مستخدمي زَمَن</p></div><a href="/browse?sort=rating" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="trendingCards"></div></section>
+<div class="ad-band ad-band-468" id="lbHomeSlot" aria-label="إعلان"></div>
 <section class="shelf" id="series" data-site-section="series"><div class="shelf-head"><div><span class="eyebrow small">LONG FORM STORIES</span><h2 data-t="series">مسلسلات تستحق وقتك</h2><p data-t="seriesSub">رحلات لا تنتهي بحلقة واحدة</p></div><a href="/series?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="seriesCards"></div></section>
-
-
-
+<div class="ad-band ad-band-320" id="s320HomeSlot" aria-label="إعلان"></div>
 <section class="shelf" id="mylist" data-site-section="watchlist"><div class="shelf-head"><div><span class="eyebrow small">SAVED FOR LATER</span><h2 data-t="mylist">قائمتي</h2><p data-t="mylistSub">احتفظ بما تريد مشاهدته لاحقاً</p></div><a href="/mylist?v=2" data-link class="view-all" data-t="viewAll">عرض الكل ↗</a></div><div class="poster-row" id="myListCards"></div></section>
 </div></main>
 
@@ -66,7 +63,9 @@
 <select id="sortSelect" aria-label="الترتيب"><option value="latest" data-t="sortLatest">الأحدث</option><option value="popular" data-t="sortPopular">الأكثر مشاهدة</option><option value="rating" data-t="sortRating">الأعلى تقييماً</option><option value="title" data-t="sortTitle">حسب الاسم</option><option value="year" data-t="sortYear">حسب السنة</option></select>
 </div></div>
 <div class="results-meta"><span id="resultsCount"></span></div>
+<div class="ad-band ad-band-468" id="lbBrowseSlot" aria-label="إعلان"></div>
 <div class="poster-row browse-grid" id="browseGrid"></div>
+<div class="ad-band ad-band-320" id="s320BrowseSlot" aria-label="إعلان"></div>
 <div class="load-more-wrap"><button class="btn btn-secondary" id="loadMoreBtn" hidden data-t="loadMore">عرض المزيد</button></div>
 </div></main>
 
@@ -80,8 +79,10 @@
 <div class="episode-chips" id="episodeChips"></div>
 </div></div>
 <div class="page-shell episode-body">
+<div class="ad-band ad-band-320" id="s320EpisodeSlot" aria-label="إعلان"></div>
 <div class="episode-player-wrap is-embed"><div id="episodePlayerMount"></div><div class="episode-lock" id="episodeLock" hidden>🔒 <span data-t="loginToWatch">سجّل الدخول لمشاهدة هذا المحتوى</span> <button class="btn btn-primary" id="episodeLoginBtn">دخول</button></div></div>
-<div class="episode-nav-row"><button class="btn btn-secondary" id="prevEpisodeBtn" hidden>⟵ <span data-t="prevEpisode">الحلقة السابقة</span></button><button class="btn btn-secondary" id="allEpisodesBtn" data-t="allEpisodes">كل الحلقات</button><button class="btn btn-secondary" type="button" data-report-issue>⚑ الإبلاغ عن مشكلة</button><button type="button" class="btn btn-primary episode-download-link" id="episodeDownloadBtn" data-t="downloadEpisode" hidden>⬇ تحميل الحلقة</button><button class="btn btn-secondary" id="nextEpisodeBtn" hidden><span data-t="nextEpisode">الحلقة التالية</span> ⟶</button></div>
+<div class="episode-nav-row"><button class="btn btn-secondary" id="prevEpisodeBtn" hidden>⟵ <span data-t="prevEpisode">الحلقة السابقة</span></button><button class="btn btn-secondary" id="allEpisodesBtn" data-t="allEpisodes">كل الحلقات</span></button><button class="btn btn-secondary" type="button" data-report-issue>⚑ الإبلاغ عن مشكلة</button><button type="button" class="btn btn-primary episode-download-link" id="episodeDownloadBtn" data-t="downloadEpisode" hidden>⬇ تحميل الحلقة</button><button class="btn btn-secondary" id="nextEpisodeBtn" hidden><span data-t="nextEpisode">الحلقة التالية</span> ⟶</button></div>
+<div class="ad-band ad-band-468" id="lbEpisodeSlot" aria-label="إعلان"></div>
 
 <section class="rating-panel"><div class="rating-panel-head"><div><span class="eyebrow small">RATE THIS EPISODE</span><h2 data-t="rateEpisode">قيّم هذه الحلقة</h2></div><div class="rating-summary" id="episodeRatingAverage">—</div></div>
 <div class="star-rating" id="episodeStars" role="group" aria-label="التقييم"></div><p class="rating-hint" id="episodeRatingHint" data-t="ratingHint">اختر عدد النجوم (1 إلى 5)</p></section>
@@ -94,7 +95,6 @@
 <section class="ads-section" id="adsSection" aria-label="إعلانات">
   <div class="ads-label">إعلان · ADVERTISEMENT</div>
   <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
-  <div class="ad-slot-320" id="atIframe320Slot"></div>
 </section>
 <aside class="ad-rail" aria-label="إعلان جانبي"><div id="atIframeSlot"></div></aside>
 
@@ -206,25 +206,41 @@
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/fb2e21c53c56b470f0ad260777a38ab5"></script>
 <script>
-/* Keep the 160x300, 468x60 and 320x50 ads neatly inside their slots instead of floating on body */
+/* Place the 160x300 (right rail), 468x60 and 320x50 ads into the active view's slots */
 (function(){
   var slot160=document.getElementById('atIframeSlot');
-  var slot468=document.getElementById('leaderboardIframeSlot');
-  var slot320=document.getElementById('atIframe320Slot');
-  if(!slot160&&!slot468&&!slot320)return;
+  // Per-view slots: 468x60 and 320x50
+  var views={
+    home:    {lb:'lbHomeSlot',     s320:'s320HomeSlot'},
+    browse:  {lb:'lbBrowseSlot',   s320:'s320BrowseSlot'},
+    episode: {lb:'lbEpisodeSlot',  s320:'s320EpisodeSlot'}
+  };
+  function activeView(){
+    var home=document.getElementById('homeView'),browse=document.getElementById('browseView'),ep=document.getElementById('episodeView');
+    if(ep&&!ep.hidden)return 'episode';
+    if(browse&&!browse.hidden)return 'browse';
+    if(home&&!home.hidden)return 'home';
+    return 'home';
+  }
   function place(){
+    if(!slot160)return;
     document.querySelectorAll('body > iframe[width="160"][height="300"]').forEach(function(f){
-      if(slot160&&f.parentNode!==slot160)slot160.appendChild(f);
+      if(f.parentNode!==slot160)slot160.appendChild(f);
     });
+    var v=views[activeView()];
+    var lbSlot=document.getElementById(v.lb);
+    var s320Slot=document.getElementById(v.s320);
     document.querySelectorAll('body > iframe[width="468"][height="60"]').forEach(function(f){
-      if(slot468&&f.parentNode!==slot468)slot468.appendChild(f);
+      if(lbSlot&&f.parentNode!==lbSlot)lbSlot.appendChild(f);
     });
     document.querySelectorAll('body > iframe[width="320"][height="50"]').forEach(function(f){
-      if(slot320&&f.parentNode!==slot320)slot320.appendChild(f);
+      if(s320Slot&&f.parentNode!==s320Slot)s320Slot.appendChild(f);
     });
   }
   place();
+  window.__zmnReplaceAds=place;
   new MutationObserver(place).observe(document.body,{childList:true});
+  window.addEventListener('popstate',place);
 })();
 </script>
 <script src="/app.js?v=11" defer></script>
