@@ -222,20 +222,22 @@
     if(home&&!home.hidden)return 'home';
     return 'home';
   }
+  // Find the ad iframes regardless of where they currently are (body or any slot).
+  function findAd(sel){
+    var f=document.querySelector('iframe['+sel+']');
+    return f;
+  }
   function place(){
     if(!slot160)return;
-    document.querySelectorAll('body > iframe[width="160"][height="300"]').forEach(function(f){
-      if(f.parentNode!==slot160)slot160.appendChild(f);
-    });
+    var lb468=findAd('width="468"[height="60"');
+    var s320=findAd('width="320"[height="50"');
+    var s160=findAd('width="160"[height="300"');
+    if(s160&&s160.parentNode!==slot160)slot160.appendChild(s160);
     var v=views[activeView()];
     var lbSlot=document.getElementById(v.lb);
     var s320Slot=document.getElementById(v.s320);
-    document.querySelectorAll('body > iframe[width="468"][height="60"]').forEach(function(f){
-      if(lbSlot&&f.parentNode!==lbSlot)lbSlot.appendChild(f);
-    });
-    document.querySelectorAll('body > iframe[width="320"][height="50"]').forEach(function(f){
-      if(s320Slot&&f.parentNode!==s320Slot)s320Slot.appendChild(f);
-    });
+    if(lb468&&lbSlot&&lb468.parentNode!==lbSlot)lbSlot.appendChild(lb468);
+    if(s320&&s320Slot&&s320.parentNode!==s320Slot)s320Slot.appendChild(s320);
   }
   place();
   window.__zmnReplaceAds=place;
