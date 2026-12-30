@@ -223,15 +223,12 @@
     return 'home';
   }
   // Find the ad iframes regardless of where they currently are (body or any slot).
-  function findAd(sel){
-    var f=document.querySelector('iframe['+sel+']');
-    return f;
-  }
+  function findAd(w,h){return document.querySelector('iframe[width="'+w+'"][height="'+h+'"]');}
   function place(){
     if(!slot160)return;
-    var lb468=findAd('width="468"[height="60"');
-    var s320=findAd('width="320"[height="50"');
-    var s160=findAd('width="160"[height="300"');
+    var lb468=findAd('468','60');
+    var s320=findAd('320','50');
+    var s160=findAd('160','300');
     if(s160&&s160.parentNode!==slot160)slot160.appendChild(s160);
     var v=views[activeView()];
     var lbSlot=document.getElementById(v.lb);
