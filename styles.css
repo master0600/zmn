@@ -347,6 +347,10 @@ footer img.brand-mark{width:32px;height:32px}
 .ad-slot-160{width:100%;display:flex;justify-content:center;align-items:flex-start}
 .ad-slot-160:empty{display:none}
 .ad-slot-160 iframe{display:block;max-width:100%;border:0;border-radius:8px;background:#0d1018;box-shadow:0 10px 30px #0007}
+/* 320x50 ad slot inside the bottom ads section, visible on all pages */
+.ad-slot-320{width:100%;display:flex;justify-content:center;align-items:center}
+.ad-slot-320:empty{display:none}
+.ad-slot-320 iframe{display:block;max-width:100%;border:0;border-radius:4px;background:#0d1018}
 /* Centered 468x60 leaderboard band between content shelves */
 .ad-leaderboard-band{max-width:500px;margin:30px auto;display:flex;justify-content:center;align-items:center}
 .ad-leaderboard-band .ad-leaderboard-slot{width:468px;max-width:100%;display:flex;justify-content:center}

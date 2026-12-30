@@ -7,7 +7,7 @@
 <!-- Ad slot: Native Banner (managed by the ad script below; hidden until it has content) -->
 <style>.ad-slot-native{max-width:1200px;margin:18px auto;padding:0 16px}.ad-slot-native:empty{display:none}.ad-slot-native [id^=container-]{min-height:90px}</style>
 <title>زَمَن | ZMN</title>
-<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=13">
+<link rel="icon" href="/assets/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=14">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -93,6 +93,7 @@
 <section class="ads-section" id="adsSection" aria-label="إعلانات">
   <div class="ads-label">إعلان · ADVERTISEMENT</div>
   <div class="ad-slot-native" id="nativeAdSlot"><div id="container-5012d9e236fcd62aea0ef7b821afb940"></div></div>
+  <div class="ad-slot-320" id="atIframe320Slot"></div>
 </section>
 <aside class="ad-rail" aria-label="إعلان جانبي"><div id="atIframeSlot"></div></aside>
 
@@ -194,17 +195,31 @@
 </script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/05b1252beb063876d806e44f658cc142"></script>
 <script>
-/* Keep the 160x300 and 468x60 ads neatly inside their slots instead of floating on body */
+  atOptions = {
+    'key' : 'fb2e21c53c56b470f0ad260777a38ab5',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bancadeltempoidea.org/22/fb2e21c53c56b470f0ad260777a38ab5"></script>
+<script>
+/* Keep the 160x300, 468x60 and 320x50 ads neatly inside their slots instead of floating on body */
 (function(){
   var slot160=document.getElementById('atIframeSlot');
   var slot468=document.getElementById('leaderboardIframeSlot');
-  if(!slot160&&!slot468)return;
+  var slot320=document.getElementById('atIframe320Slot');
+  if(!slot160&&!slot468&&!slot320)return;
   function place(){
     document.querySelectorAll('body > iframe[width="160"][height="300"]').forEach(function(f){
       if(slot160&&f.parentNode!==slot160)slot160.appendChild(f);
     });
     document.querySelectorAll('body > iframe[width="468"][height="60"]').forEach(function(f){
       if(slot468&&f.parentNode!==slot468)slot468.appendChild(f);
+    });
+    document.querySelectorAll('body > iframe[width="320"][height="50"]').forEach(function(f){
+      if(slot320&&f.parentNode!==slot320)slot320.appendChild(f);
     });
   }
   place();
